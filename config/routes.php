@@ -18,3 +18,14 @@ Router::add('POST', '/pengguna', [PenggunaController::class, 'store']);
 Router::add('GET', '/pengguna/{id}/edit', [PenggunaController::class, 'edit']);
 Router::add('POST', '/pengguna/{id}', [PenggunaController::class, 'update']);
 Router::add('POST', '/pengguna/{id}/delete', [PenggunaController::class, 'destroy']);
+
+foreach (['masuk' => '/surat-masuk', 'keluar' => '/surat-keluar'] as $arah => $base) {
+    Router::add('GET', $base, fn() => SuratController::index($arah));
+    Router::add('GET', "$base/create", fn() => SuratController::create($arah));
+    Router::add('POST', $base, fn($p) => SuratController::store($arah, $p));
+    Router::add('GET', "$base/{id}", fn($p) => SuratController::show($arah, $p));
+    Router::add('GET', "$base/{id}/edit", fn($p) => SuratController::edit($arah, $p));
+    Router::add('GET', "$base/{id}/lampiran", fn($p) => SuratController::lampiran($arah, $p));
+    Router::add('POST', "$base/{id}", fn($p) => SuratController::update($arah, $p));
+    Router::add('POST', "$base/{id}/delete", fn($p) => SuratController::destroy($arah, $p));
+}
