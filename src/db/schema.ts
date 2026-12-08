@@ -34,12 +34,12 @@ export const SCHEMA: string[] = [
 
 let ready: Promise<void> | null = null;
 
-/** Buat skema bila belum ada. Aman dipanggil paralel; hasil di-memo per isolate. */
+/** Buat skema + data referensi awal bila belum ada. Aman dipanggil paralel; hasil di-memo per isolate. */
 export function ensureSchema(db: D1Database): Promise<void> {
   if (!ready) {
     ready = db
       .batch(SCHEMA.map((s) => db.prepare(s)))
-      .then(() => undefined)
+      .then(() => seedReferensi(db))
       .catch((e) => {
         ready = null;
         throw e;

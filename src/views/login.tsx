@@ -1,0 +1,32 @@
+import type { FC } from 'hono/jsx';
+
+type Props = { csrf: string; error?: string | null; notice?: string | null; username?: string };
+
+export const LoginPage: FC<Props> = ({ csrf, error, notice, username }) => (
+  <html lang="id">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width,initial-scale=1" />
+      <title>Masuk - Surat Menyurat Bisnis</title>
+      <link rel="stylesheet" href="/assets/app.css" />
+    </head>
+    <body class="login-body">
+      <form class="login-card" method="post" action="/login">
+        <h1>Surat Menyurat</h1>
+        <p class="muted">Masuk untuk melanjutkan</p>
+        {notice ? <div class="alert alert-danger">{notice}</div> : null}
+        {error ? <div class="alert alert-danger">{error}</div> : null}
+        <input type="hidden" name="_csrf" value={csrf} />
+        <label>
+          Username
+          <input name="username" value={username ?? ''} required autofocus autocomplete="username" />
+        </label>
+        <label>
+          Sandi
+          <input type="password" name="password" required autocomplete="current-password" />
+        </label>
+        <button class="btn btn-primary" type="submit">Masuk</button>
+      </form>
+    </body>
+  </html>
+);
