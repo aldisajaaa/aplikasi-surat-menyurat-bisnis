@@ -53,10 +53,13 @@ export function resetSchemaMemo(): void {
   ready = null;
 }
 
+/** Isi data referensi awal hanya pada tabel yang masih kosong (hapus/ubah oleh admin tidak dikembalikan). */
 export async function seedReferensi(db: D1Database): Promise<void> {
   const stmts: D1PreparedStatement[] = [];
-  for (const n of ['Sekretariat', 'Bisnis', 'Umum']) stmts.push(db.prepare('INSERT OR IGNORE INTO divisi(nama) VALUES(?)').bind(n));
-  for (const n of ['Undangan', 'Pemberitahuan', 'Permohonan', 'Penawaran']) stmts.push(db.prepare('INSERT OR IGNORE INTO jenis_surat(nama) VALUES(?)').bind(n));
-  for (const [k, n] of [['100', 'Umum'], ['200', 'Bisnis']]) stmts.push(db.prepare('INSERT OR IGNORE INTO klasifikasi(kode,nama) VALUES(?,?)').bind(k, n));
+  const guard = (t: string) => `WHERE NOT EXISTS (SELECT 1 FROM ${t})`;
+  // Tiap tabel diisi seluruhnya dalam satu pernyataan agar hanya terjadi bila tabel kosong.
+  stmts.push(db.prepare(`INSERT INTO divisi(nama) SELECT column1 FROM (VALUES ('Sekretariat'),('Bisnis'),('Umum')) ${guard('divisi')}`));
+  stmts.push(db.prepare(`INSERT INTO jenis_surat(nama) SELECT column1 FROM (VALUES ('Undangan'),('Pemberitahuan'),('Permohonan'),('Penawaran')) ${guard('jenis_surat')}`));
+  stmts.push(db.prepare(`INSERT INTO klasifikasi(kode,nama) SELECT column1, column2 FROM (VALUES ('100','Umum'),('200','Bisnis')) ${guard('klasifikasi')}`));
   await db.batch(stmts);
 }

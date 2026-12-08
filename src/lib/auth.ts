@@ -37,6 +37,8 @@ export async function attemptLogin(
   password: string,
   now = nowSec(),
 ): Promise<{ ok: true; userId: number } | { ok: false; locked: boolean }> {
+  // Username tak sah (lebih panjang dari aturan pembuatan pengguna) tidak perlu menyentuh DB.
+  if (username.length > 30) return { ok: false, locked: false };
   if (await isLocked(db, username, now)) return { ok: false, locked: true };
   const u = await db
     .prepare('SELECT id, password_hash FROM users WHERE username = ? COLLATE NOCASE')
@@ -44,7 +46,10 @@ export async function attemptLogin(
     .first<{ id: number; password_hash: string }>();
   const ok = await verifyPassword(password, u?.password_hash ?? DUMMY);
   if (!u || !ok) {
-    await db.prepare('INSERT INTO login_attempts(username, at) VALUES(?, ?)').bind(username.toLowerCase(), now).run();
+    await db.batch([
+      db.prepare('DELETE FROM login_attempts WHERE at <= ?').bind(now - LOCK_SECONDS),
+      db.prepare('INSERT INTO login_attempts(username, at) VALUES(?, ?)').bind(username.toLowerCase(), now),
+    ]);
     return { ok: false, locked: await isLocked(db, username, now) };
   }
   await db.prepare('DELETE FROM login_attempts WHERE username = ?').bind(username.toLowerCase()).run();
