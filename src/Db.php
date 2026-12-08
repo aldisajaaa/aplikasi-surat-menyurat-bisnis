@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 final class Db
 {
+    /** Override lokasi database (dipakai tes). */
+    public static ?string $default = null;
+
     public static function pdo(?string $path = null): PDO
     {
-        $path ??= APP_ROOT . '/storage/app.sqlite';
+        $path ??= self::$default ?? APP_ROOT . '/storage/app.sqlite';
         if ($path !== ':memory:' && !is_dir(dirname($path))) mkdir(dirname($path), 0775, true);
         $pdo = new PDO('sqlite:' . $path);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

@@ -3,7 +3,7 @@
 Router::add('GET', '/login', [AuthController::class, 'form']);
 Router::add('POST', '/login', [AuthController::class, 'login']);
 Router::add('POST', '/logout', [AuthController::class, 'logout']);
-Router::add('GET', '/', fn() => view('dashboard', ['title' => 'Dashboard', 'breadcrumb' => []]));
+Router::add('GET', '/', [DashboardController::class, 'index']);
 
 Router::add('GET', '/referensi/{type}', [ReferensiController::class, 'index']);
 Router::add('GET', '/referensi/{type}/create', [ReferensiController::class, 'create']);
