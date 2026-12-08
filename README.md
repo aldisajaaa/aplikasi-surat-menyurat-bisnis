@@ -1,40 +1,48 @@
 # Aplikasi Surat Menyurat Bisnis
 
-Aplikasi web untuk satu tim kecil Divisi Bisnis: mencatat surat masuk dan surat keluar, mengarsipkan dokumen, dan mencetak Buku Agenda per periode. **Belum di-deploy** — dijalankan lokal saja.
+Aplikasi surat masuk/keluar, Buku Agenda (rekap cetak per periode), dan arsip Dokumen untuk satu tim kecil Divisi Bisnis, dengan tiga peran (Super Admin, Staf, Pembaca).
 
-## Menjalankan
-Butuh PHP 8.1+ dengan ekstensi `pdo_sqlite`, `fileinfo`, `mbstring`. Tanpa Composer/npm.
+| Lokasi | Isi |
+|---|---|
+| `src/`, `public/`, `test/`, `wrangler.jsonc` | **Versi Cloudflare** (yang di-deploy): TypeScript + Hono (JSX di server), D1 (SQLite) untuk data, R2 untuk lampiran. |
+| `php-app/` | Versi PHP + SQLite (86 tes). Butuh server PHP dengan disk persisten. **Disimpan untuk masa depan** (VPS/hosting PHP); lihat `php-app/README.md`. Tidak dipakai oleh Worker. |
+| `docs/superpowers/` | Rancangan dan rencana kerja kedua versi. |
+
+## Menjalankan lokal (Worker)
+
+Butuh Node.js 20+.
 
 ```bash
-php -S 127.0.0.1:8080 -t public
+npm i --legacy-peer-deps      # .npmrc sudah memuat legacy-peer-deps=true
+printf 'ADMIN_PASSWORD=ganti-dengan-sandi-anda\n' > .dev.vars   # file ini diabaikan git
+npx wrangler dev --local      # D1 dan R2 lokal (tanpa login Cloudflare)
+npm test                      # 181 tes (Vitest + workerd)
+npx tsc --noEmit              # pemeriksaan tipe
 ```
 
-Buka http://127.0.0.1:8080. Database SQLite dibuat otomatis di `storage/app.sqlite`; lampiran disimpan di `storage/uploads/` (keduanya diabaikan git).
+Buka alamat yang dicetak wrangler, masuk dengan `admin` + nilai `ADMIN_PASSWORD`.
 
-**Akun awal:** `admin` / `admin123` (Super Admin). **Segera ganti sandi ini** lewat menu Pengaturan → Pengguna sebelum dipakai untuk data sungguhan.
+## Deploy ke Cloudflare
+
+Belum pernah dijalankan di akun Cloudflare sungguhan oleh pembuatnya (lingkungan pengembangan tidak punya akses ke akun). Yang sudah diverifikasi: seluruh tes, `npx wrangler deploy --dry-run`, dan `wrangler dev --local`. Langkah di bawah adalah rencana yang **perlu Anda cek saat pertama kali**.
+
+1. **D1**: buat database bernama `aplikasi-surat-menyurat-bisnis` (Dashboard → Storage & Databases → D1, atau `npx wrangler d1 create aplikasi-surat-menyurat-bisnis`). Bila wrangler/Workers Builds tidak menautkannya otomatis, tambahkan `"database_id": "<id>"` pada `d1_databases` di `wrangler.jsonc`.
+2. **R2**: buat bucket `aplikasi-surat-menyurat-bisnis` (R2 mungkin perlu diaktifkan dulu di akun Anda; periksa syarat/biaya di Cloudflare).
+3. **Secret `ADMIN_PASSWORD`** (minimal 8 karakter, **jangan** ditulis di repo): `npx wrangler secret put ADMIN_PASSWORD`, atau Dashboard → Workers → aplikasi-surat-menyurat-bisnis → Settings → Variables and Secrets. Tanpa secret ini halaman login menampilkan pesan bahwa aplikasi belum dikonfigurasi.
+4. **Workers Builds** (repo ini sudah ditautkan): Build command `npm ci`, Deploy command `npx wrangler deploy`. Deploy berjalan saat ada push ke branch produksi (`main`).
+5. **Login pertama**: `admin` + sandi dari secret. Akun admin dibuat otomatis hanya bila tabel pengguna masih kosong. Setelah itu buat pengguna lain di Pengaturan → Pengguna.
+
+Skema tabel dibuat otomatis (`CREATE TABLE IF NOT EXISTS`) pada permintaan pertama; data referensi awal (Divisi, Jenis Surat, Klasifikasi) diisi sekali.
 
 ## Peran
 | Peran | Hak |
 |---|---|
 | Super Admin | Semua menu, kelola Pengguna & Referensi, hapus data |
-| Staf | Lihat, tambah, dan ubah surat/dokumen; tidak bisa hapus dan tidak punya menu Pengaturan |
-| Pembaca | Hanya melihat, mengunduh lampiran, dan mencetak Buku Agenda |
+| Staf | Lihat, tambah, ubah surat/dokumen; tidak bisa hapus; tanpa menu Pengaturan |
+| Pembaca | Hanya lihat, unduh lampiran, cetak Buku Agenda |
 
-## Menu
-Dashboard · Pengaturan (Pengguna, Referensi: Divisi, Jenis Surat, Klasifikasi Surat) · Menu Utama (Surat Masuk, Surat Keluar, Buku Agenda, Dokumen).
-Dokumen = arsip unggahan file (judul, keterangan, file) dengan pilihan klasifikasi dari tabel Klasifikasi Surat.
-
-## Lampiran
-pdf, jpg, png, doc, docx, xls, xlsx; maksimal **2 MB** (sama dengan batas bawaan PHP `upload_max_filesize=2M`, jadi tidak perlu pengaturan khusus). Tipe dicek dari isi file, bukan hanya ekstensi. Pastikan folder `storage/` dapat ditulis. Bila `upload_max_filesize` di server Anda lebih kecil dari 2M, lampiran akan ditolak dengan pesan ukuran.
-
-## Tes
-```bash
-php tests/run.php
-```
-Runner tes sederhana tanpa dependensi (PHPUnit tidak dipakai).
-
-## Struktur
-`public/` front controller + aset · `config/routes.php` rute · `src/` model, Auth, Router, Upload · `src/Controllers/` · `views/` · `tests/` · `docs/superpowers/` rancangan dan rencana kerja.
-
-## Catatan keamanan
-Sandi di-hash (`password_hash`), semua POST dilindungi token CSRF, query berparameter (karakter `%`/`_` pada pencarian di-escape), output di-escape. Login dikunci 15 menit setelah 5 percobaan gagal untuk username yang sama. Peran pengguna dibaca dari database pada setiap permintaan, sehingga perubahan peran/penghapusan langsung berlaku. Cookie sesi bertanda `secure` otomatis bila diakses lewat HTTPS. Dashboard memperingatkan bila akun `admin` masih memakai sandi bawaan. Aplikasi ini belum diaudit dan tidak menyediakan HTTPS sendiri — pasang di belakang HTTPS bila dipakai di jaringan.
+## Catatan teknis dan keamanan
+- Lampiran: pdf, jpg, png, doc, docx, xls, xlsx; maks. **2 MB**; tipe dicek dari isi file (magic number), bukan hanya ekstensi; nama objek di R2 acak.
+- Sandi di-hash PBKDF2-SHA256 (100.000 iterasi, batas iterasi Workers). Sesi disimpan di D1 (token di-hash), berlaku 8 jam; peran pengguna dibaca dari DB tiap permintaan. Login dikunci 15 menit setelah 5 percobaan gagal per username. Semua POST memakai token CSRF; cookie `HttpOnly; Secure; SameSite=Lax`.
+- HTTPS disediakan Cloudflare. Aplikasi ini **belum diaudit keamanannya**.
+- Tanggal "bulan ini" dan waktu cetak memakai zona WIB (Asia/Jakarta).

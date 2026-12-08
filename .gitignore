@@ -1,4 +1,5 @@
 .superpowers/
-storage/*.sqlite
-storage/uploads/*
-!storage/uploads/.gitkeep
+node_modules/
+.wrangler/
+.dev.vars
+dist/
