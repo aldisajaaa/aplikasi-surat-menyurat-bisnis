@@ -34,3 +34,10 @@ function flash(?string $msg = null, string $type = 'success'): ?array
     $f = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
     return $f;
 }
+
+final class HttpException extends Exception
+{
+    public function __construct(public int $status, string $msg = '') { parent::__construct($msg ?: "HTTP $status"); }
+}
+
+function abort(int $status, string $msg = ''): never { throw new HttpException($status, $msg); }
