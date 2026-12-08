@@ -1,0 +1,4 @@
+.superpowers/
+storage/*.sqlite
+storage/uploads/*
+!storage/uploads/.gitkeep
