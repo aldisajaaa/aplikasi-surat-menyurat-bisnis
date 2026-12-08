@@ -38,6 +38,8 @@ final class Db
             dibuat_oleh INTEGER NOT NULL REFERENCES users(id),
             created_at TEXT NOT NULL,
             UNIQUE(arah, nomor));
+        CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, at INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(username, at);
         CREATE TABLE IF NOT EXISTS dokumen(
             id INTEGER PRIMARY KEY AUTOINCREMENT, judul TEXT NOT NULL,
             klasifikasi_id INTEGER NOT NULL REFERENCES klasifikasi(id),

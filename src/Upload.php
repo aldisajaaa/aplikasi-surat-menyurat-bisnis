@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Penyimpanan lampiran yang divalidasi: ekstensi whitelist + isi file (finfo) + ukuran. */
 final class Upload
 {
-    public const MAX_BYTES = 5 * 1024 * 1024;
+    public const MAX_BYTES = 2 * 1024 * 1024;
     public static ?string $dir = null;
 
     private const TYPES = [
@@ -29,10 +29,10 @@ final class Upload
     {
         if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
         $err = $file['error'];
-        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new InvalidArgumentException('Ukuran lampiran melebihi batas server (' . ini_get('upload_max_filesize') . '). Batas aplikasi 5 MB; naikkan upload_max_filesize di PHP bila perlu.');
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new InvalidArgumentException('Ukuran lampiran maksimal 2 MB.');
         if ($err !== UPLOAD_ERR_OK) throw new InvalidArgumentException('Lampiran gagal diunggah.');
         $tmp = (string)$file['tmp_name'];
-        if (!is_file($tmp) || filesize($tmp) > self::MAX_BYTES) throw new InvalidArgumentException('Ukuran lampiran maksimal 5 MB.');
+        if (!is_file($tmp) || filesize($tmp) > self::MAX_BYTES) throw new InvalidArgumentException('Ukuran lampiran maksimal 2 MB.');
         $ext = strtolower(pathinfo(basename((string)$file['name']), PATHINFO_EXTENSION));
         if (!isset(self::TYPES[$ext])) throw new InvalidArgumentException('Tipe lampiran tidak diizinkan (pdf, jpg, png, doc, docx, xls, xlsx).');
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);

@@ -9,7 +9,8 @@
     <label>Klasifikasi<select name="klasifikasi_id"><?php foreach ($opt['klasifikasi'] as $x): ?><option value="<?= (int)$x['id'] ?>"<?= (string)($old['klasifikasi_id'] ?? '') === (string)$x['id'] ? ' selected' : '' ?>><?= e($x['label']) ?></option><?php endforeach ?></select><?= $fe('klasifikasi_id') ?></label>
     <label>Divisi<select name="divisi_id"><?php foreach ($opt['divisi'] as $x): ?><option value="<?= (int)$x['id'] ?>"<?= (string)($old['divisi_id'] ?? '') === (string)$x['id'] ? ' selected' : '' ?>><?= e($x['label']) ?></option><?php endforeach ?></select><?= $fe('divisi_id') ?></label>
     <label class="full">Perihal<textarea name="perihal" rows="3" required maxlength="500"><?= $o('perihal') ?></textarea><?= $fe('perihal') ?></label>
-    <label class="full">Lampiran (pdf, jpg, png, doc, docx, xls, xlsx; maks. 5 MB)<input type="file" name="lampiran" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
-      <?php if ($row && $row['lampiran']): ?><span class="muted">Saat ini: <?= e($row['nama_lampiran']) ?> (unggah file baru untuk mengganti)</span><?php endif ?><?= $fe('lampiran') ?></label>
+    <label class="full">Lampiran (pdf, jpg, png, doc, docx, xls, xlsx; maks. 2 MB)<input type="file" name="lampiran" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+      <?php if ($row && $row['lampiran']): ?><span class="muted">Saat ini: <?= e($row['nama_lampiran']) ?> (unggah file baru untuk mengganti)</span>
+        <span style="font-weight:400"><input type="checkbox" name="hapus_lampiran" value="1" style="padding:0"> Hapus lampiran ini</span><?php endif ?><?= $fe('lampiran') ?></label>
   </div><p><button class="btn btn-primary" type="submit">Simpan</button> <a class="btn btn-light" href="<?= e($m['base']) ?>">Batal</a></p>
 </form></div>

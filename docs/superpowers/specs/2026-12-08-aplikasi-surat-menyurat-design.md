@@ -37,3 +37,7 @@ Hanya tulis di repositori ini, commit ke branch `claude/great-bardeen-vkf9mq`, t
 
 ## Diserahkan ke builder
 Struktur folder, skema tabel, gaya CSS (Tailwind via build lokal atau CSS tulisan tangan bila unduhan diblokir), data awal, tema terang/gelap.
+
+## Revisi setelah review akhir (permintaan pengguna)
+- Batas lampiran: **2 MB** (sebelumnya 5 MB).
+- Perbaikan semua temuan Minor review: hapus surat memeriksa arah; menu Tambah disembunyikan dari Pembaca; halaman galat (403/404/419/500) di dalam layout, sesi habis → redirect ke login; galat DB → 500 ramah dan file lampiran yatim dibersihkan; hapus lampiran di form ubah surat; wildcard LIKE di-escape; nama file unduhan non-ASCII (filename*); kutip tunggal di SQL; Buku Agenda punya submenu Surat Masuk / Surat Keluar / Rekap; filter daftar surat (tanggal dari/sampai, klasifikasi); cookie sesi `secure` di HTTPS + masa sesi 8 jam; kunci login 15 menit setelah 5 gagal; peringatan di dashboard bila `admin` masih bersandi bawaan.

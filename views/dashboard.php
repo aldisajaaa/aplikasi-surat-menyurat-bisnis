@@ -1,3 +1,4 @@
+<?php if (!empty($defaultPass)): ?><div class="alert alert-danger"><strong>Peringatan keamanan:</strong> akun <code>admin</code> masih memakai sandi bawaan. <a href="/pengguna/<?= (int)Auth::user()['id'] ?>/edit"><u>Ganti sandi sekarang</u></a>.</div><?php endif ?>
 <div class="stat-grid">
   <div class="stat"><span class="muted">Surat Masuk (bulan ini)</span><b><?= $s['masuk_bulan'] ?></b></div>
   <div class="stat"><span class="muted">Surat Keluar (bulan ini)</span><b><?= $s['keluar_bulan'] ?></b></div>

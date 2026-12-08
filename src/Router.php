@@ -24,8 +24,7 @@ final class Router
                 return true;
             }
         }
-        if (!headers_sent()) http_response_code(404);
-        echo '404 - Halaman tidak ditemukan';
-        return false;
+        return false; // pemanggil (public/index.php) merender halaman 404
+
     }
 }

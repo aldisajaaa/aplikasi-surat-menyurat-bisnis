@@ -17,7 +17,7 @@
 - Bahasa UI: Indonesia. Judul halaman format "Modul - Subjudul" (mis. "Divisi - Daftar Divisi") + breadcrumb.
 - Peran persis: `super_admin`, `staf`, `pembaca`. Hanya super_admin: menu Pengaturan, hapus. Staf: tambah/ubah surat. Pembaca: lihat/cetak.
 - Referensi awal Divisi: Sekretariat, Bisnis, Umum. Akun awal: `admin` / `admin123` (super_admin; tampilkan peringatan ganti sandi di README).
-- Lampiran: pdf, jpg, png, doc(x), xls(x); maks 5 MB; disimpan di `storage/uploads/` dengan nama acak; dicek lewat finfo, bukan ekstensi saja.
+- Lampiran: pdf, jpg, png, doc(x), xls(x); maks 2 MB; disimpan di `storage/uploads/` dengan nama acak; dicek lewat finfo, bukan ekstensi saja.
 - Sandi `password_hash`; CSRF token di semua POST; query berparameter; semua output di-escape lewat `e()`.
 - Logo: teks sederhana, jangan salin logo pihak lain.
 
@@ -116,7 +116,7 @@ storage/ (gitignored: app.sqlite, uploads/)
 - Produces: `Upload::save(array $file): ?string` (mengembalikan nama file acak, melempar `InvalidArgumentException` bila tipe/ukuran salah; `null` bila tidak ada file); `Upload::delete(string $name): void` (hanya basename). `SuratController` untuk `arah` `masuk|keluar`; rute `/surat-masuk` dan `/surat-keluar` (daftar, create, `{id}` detail, `{id}/edit`, simpan, `{id}/delete`, `{id}/lampiran` unduh lewat PHP dengan cek login). Kolom daftar: NO., NOMOR SURAT, TANGGAL, PENGIRIM/TUJUAN, PERIHAL, JENIS, DIVISI, LAMPIRAN, AKSI. Filter `q` mencari nomor/pihak/perihal. Tulis butuh `tulis`, hapus butuh `hapus`.
 - Validasi: semua field wajib kecuali lampiran; tanggal `Y-m-d` valid via `DateTime::createFromFormat` + cek error; klasifikasi/divisi/jenis harus ada di tabel.
 
-- [ ] **Step 1:** `UploadTest`: PDF asli diterima; file teks bernama `x.pdf` ditolak; >5 MB ditolak; nama `../../x.pdf` tidak keluar dari folder; `delete('../../etc')` tidak menghapus di luar uploads.
+- [ ] **Step 1:** `UploadTest`: PDF asli diterima; file teks bernama `x.pdf` ditolak; >2 MB ditolak; nama `../../x.pdf` tidak keluar dari folder; `delete('../../etc')` tidak menghapus di luar uploads.
 - [ ] **Step 2:** `SuratTest`: simpan surat valid; tanggal `2026-02-30` ditolak; nomor ganda per arah ditolak tapi boleh beda arah; perihal `<script>` tampil ter-escape di HTML hasil `view()`; hapus surat menghapus file lampiran; pembaca tidak bisa tulis.
 - [ ] **Step 3:** FAIL → implementasi → PASS. Commit `feat: surat masuk, surat keluar, lampiran`.
 

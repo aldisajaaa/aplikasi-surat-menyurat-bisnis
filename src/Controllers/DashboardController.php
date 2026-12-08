@@ -19,6 +19,6 @@ final class DashboardController
     public static function index(): void
     {
         Auth::require('lihat');
-        view('dashboard', ['title' => 'Dashboard', 'subtitle' => 'Ringkasan', 'breadcrumb' => ['Ringkasan'], 's' => self::stats(Db::pdo())]);
+        view('dashboard', ['title' => 'Dashboard', 'subtitle' => 'Ringkasan', 'breadcrumb' => ['Ringkasan'], 's' => self::stats(Db::pdo()), 'defaultPass' => Auth::usingDefaultPassword()]);
     }
 }

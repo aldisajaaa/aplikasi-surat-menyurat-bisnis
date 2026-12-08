@@ -53,7 +53,7 @@ final class DokumenController
         if (!$path) abort(404, 'File tidak ditemukan');
         header('Content-Type: ' . (new finfo(FILEINFO_MIME_TYPE))->file($path));
         header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: attachment; filename="' . str_replace(['"', "\r", "\n", '\\'], '_', (string)$row['nama_asli']) . '"');
+        header('Content-Disposition: ' . content_disposition((string)$row['nama_asli']));
         header('Content-Length: ' . filesize($path));
         readfile($path);
     }

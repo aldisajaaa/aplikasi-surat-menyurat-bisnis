@@ -21,8 +21,8 @@ final class Referensi
     public static function list(PDO $pdo, string $type, string $q, mixed $page, int $per): array
     {
         $c = self::config($type);
-        $where = $q !== '' ? ' WHERE ' . implode(' OR ', array_map(fn($f) => "$f LIKE ?", array_keys($c['fields']))) : '';
-        $params = $q !== '' ? array_fill(0, count($c['fields']), '%' . $q . '%') : [];
+        $where = $q !== '' ? ' WHERE ' . implode(' OR ', array_map(fn($f) => "$f LIKE ? ESCAPE '\\'", array_keys($c['fields']))) : '';
+        $params = $q !== '' ? array_fill(0, count($c['fields']), '%' . like_escape($q) . '%') : [];
         return paginate($pdo, "SELECT COUNT(*) FROM {$c['table']}$where", "SELECT * FROM {$c['table']}$where ORDER BY id", $params, $page, $per);
     }
 

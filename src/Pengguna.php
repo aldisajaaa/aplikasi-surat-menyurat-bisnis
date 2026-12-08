@@ -7,8 +7,9 @@ final class Pengguna
 
     public static function list(PDO $pdo, string $q, mixed $page, int $per): array
     {
-        $w = $q !== '' ? ' WHERE nama LIKE ? OR username LIKE ?' : '';
-        $params = $q !== '' ? ["%$q%", "%$q%"] : [];
+        $w = $q !== '' ? " WHERE nama LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\'" : '';
+        $e = '%' . like_escape($q) . '%';
+        $params = $q !== '' ? [$e, $e] : [];
         return paginate($pdo, "SELECT COUNT(*) FROM users$w", "SELECT id,nama,username,role FROM users$w ORDER BY id", $params, $page, $per);
     }
 

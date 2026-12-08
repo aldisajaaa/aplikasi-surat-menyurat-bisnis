@@ -21,7 +21,8 @@ final class Auth
     private static function start(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE && !defined('APP_TESTING')) {
-            session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+            ini_set('session.gc_maxlifetime', '28800'); // 8 jam, agar isian tidak hilang karena sesi cepat habis
+            session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => is_https($_SERVER)]);
             session_start();
         }
     }
@@ -31,16 +32,41 @@ final class Auth
         self::start();
         $pdo ??= Db::pdo();
         self::$pdo = $pdo; self::$cache = null;
+        if (self::isLocked($username, $pdo)) return false;
         $st = $pdo->prepare('SELECT * FROM users WHERE username = ?');
         $st->execute([$username]);
         $u = $st->fetch();
-        if (!$u || !password_verify($password, $u['password_hash'])) return false;
+        if (!$u || !password_verify($password, $u['password_hash'])) {
+            $pdo->prepare('INSERT INTO login_attempts(username, at) VALUES(?, ?)')->execute([strtolower($username), time()]);
+            return false;
+        }
+        $pdo->prepare('DELETE FROM login_attempts WHERE username = ?')->execute([strtolower($username)]);
         if (session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
         $_SESSION['uid'] = (int)$u['id'];
         return true;
     }
 
     /** Pengguna saat ini, dibaca dari DB (sekali per request) agar perubahan peran/hapus langsung berlaku. */
+    public const MAX_ATTEMPTS = 5;
+    public const LOCK_SECONDS = 900;
+
+    /** Dikunci bila ≥5 percobaan gagal dalam 15 menit terakhir untuk username tsb. */
+    public static function isLocked(string $username, ?PDO $pdo = null): bool
+    {
+        $st = ($pdo ?? self::$pdo ?? Db::pdo())->prepare('SELECT COUNT(*) FROM login_attempts WHERE username = ? AND at > ?');
+        $st->execute([strtolower($username), time() - self::LOCK_SECONDS]);
+        return (int)$st->fetchColumn() >= self::MAX_ATTEMPTS;
+    }
+
+    /** Akun bawaan `admin` masih memakai sandi awal. */
+    public static function usingDefaultPassword(): bool
+    {
+        $u = self::user();
+        if (!$u || $u['username'] !== 'admin') return false;
+        $st = (self::$pdo ?? Db::pdo())->prepare('SELECT password_hash FROM users WHERE id = ?'); $st->execute([$u['id']]);
+        return password_verify('admin123', (string)$st->fetchColumn());
+    }
+
     public static function user(): ?array
     {
         self::start();

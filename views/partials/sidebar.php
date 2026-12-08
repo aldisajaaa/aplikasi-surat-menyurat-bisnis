@@ -8,20 +8,27 @@ $pengaturan = [
   ['Pengguna', '/pengguna', '&#9786;', null],
   ['Referensi', null, '&#9873;', [['Divisi', '/referensi/divisi'], ['Jenis Surat', '/referensi/jenis'], ['Klasifikasi Surat', '/referensi/klasifikasi']]],
 ];
+$tulis = Auth::can('tulis');
 $utama = [
-  ['Surat Masuk', null, '&#9993;', [['Daftar Surat Masuk', '/surat-masuk'], ['Tambah Surat Masuk', '/surat-masuk/create']]],
-  ['Surat Keluar', null, '&#10148;', [['Daftar Surat Keluar', '/surat-keluar'], ['Tambah Surat Keluar', '/surat-keluar/create']]],
-  ['Buku Agenda', null, '&#9636;', [['Rekap', '/buku-agenda']]],
+  ['Surat Masuk', null, '&#9993;', array_filter([['Daftar Surat Masuk', '/surat-masuk'], $tulis ? ['Tambah Surat Masuk', '/surat-masuk/create'] : null])],
+  ['Surat Keluar', null, '&#10148;', array_filter([['Daftar Surat Keluar', '/surat-keluar'], $tulis ? ['Tambah Surat Keluar', '/surat-keluar/create'] : null])],
+  ['Buku Agenda', null, '&#9636;', [['Surat Masuk', '/buku-agenda?arah=masuk'], ['Surat Keluar', '/buku-agenda?arah=keluar'], ['Rekap', '/buku-agenda']]],
   ['Dokumen', '/dokumen', '&#128196;', null],
 ];
-$render = function (array $items) use ($is, $path) {
+$subActive = function (string $h) use ($path): bool {
+  $hp = parse_url($h, PHP_URL_PATH); parse_str((string)parse_url($h, PHP_URL_QUERY), $hq);
+  if ($path !== $hp) return false;
+  if ($hp === '/buku-agenda') { $cur = in_array($_GET['arah'] ?? '', ['masuk', 'keluar'], true) ? $_GET['arah'] : ''; return $cur === ($hq['arah'] ?? ''); }
+  return true;
+};
+$render = function (array $items) use ($is, $path, $subActive) {
   foreach ($items as [$label, $href, $icon, $sub]) {
     if ($sub === null) {
       echo '<a class="nav-item' . ($is($href) ? ' active' : '') . '" href="' . e($href) . '"><span class="ico">' . $icon . '</span><span>' . e($label) . '</span></a>';
     } else {
-      $open = false; foreach ($sub as [, $h]) if ($is($h)) $open = true;
+      $open = false; foreach ($sub as [, $h]) if ($subActive($h)) $open = true;
       echo '<div class="nav-group' . ($open ? ' open' : '') . '"><button type="button" class="nav-item nav-toggle' . ($open ? ' active' : '') . '"><span class="ico">' . $icon . '</span><span>' . e($label) . '</span><span class="chev">&#8250;</span></button><div class="nav-sub">';
-      foreach ($sub as [$sl, $sh]) echo '<a class="nav-sub-item' . ($path === $sh ? ' active' : '') . '" href="' . e($sh) . '">' . e($sl) . '</a>';
+      foreach ($sub as [$sl, $sh]) echo '<a class="nav-sub-item' . ($subActive($sh) ? ' active' : '') . '" href="' . e($sh) . '">' . e($sl) . '</a>';
       echo '</div></div>';
     }
   }

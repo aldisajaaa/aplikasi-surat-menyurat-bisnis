@@ -37,7 +37,7 @@ test('surat: ganti lampiran menghapus file lama; hapus surat menghapus file', fu
     Surat::save($p, 'masuk', (int)$r['id'], srIn(), 1, upFile(PDF_BODY . "\n%x", 'b.pdf'));
     assertTrue(!is_file(Upload::$dir . "/$old"), 'lama terhapus');
     $new = $p->query('SELECT lampiran FROM surat')->fetchColumn(); assertTrue(is_file(Upload::$dir . "/$new"));
-    assertEq(Surat::delete($p, (int)$r['id']), null); assertTrue(!is_file(Upload::$dir . "/$new"));
+    assertEq(Surat::delete($p, 'masuk', (int)$r['id']), null); assertTrue(!is_file(Upload::$dir . "/$new"));
 });
 test('surat: perihal HTML tampil ter-escape (XSS)', function () {
     $p = srDb(); loginAs('super_admin');

@@ -13,8 +13,9 @@ final class SuratController
     public static function index(string $arah): void
     {
         Auth::require('lihat'); $m = self::meta($arah);
-        $pg = Surat::list(Db::pdo(), $arah, trim((string)($_GET['q'] ?? '')), $_GET['page'] ?? 1, per_page());
-        view('surat/index', ['title' => $m['label'], 'subtitle' => 'Daftar ' . $m['label'], 'breadcrumb' => ['Daftar ' . $m['label']], 'arah' => $arah, 'm' => $m, 'pg' => $pg]);
+        $pdo = Db::pdo(); $f = ['klasifikasi' => (string)($_GET['klasifikasi'] ?? ''), 'dari' => (string)($_GET['dari'] ?? ''), 'sampai' => (string)($_GET['sampai'] ?? '')];
+        $pg = Surat::list($pdo, $arah, trim((string)($_GET['q'] ?? '')), $_GET['page'] ?? 1, per_page(), $f);
+        view('surat/index', ['f' => $f, 'opt' => Surat::options($pdo), 'title' => $m['label'], 'subtitle' => 'Daftar ' . $m['label'], 'breadcrumb' => ['Daftar ' . $m['label']], 'arah' => $arah, 'm' => $m, 'pg' => $pg]);
     }
 
     public static function create(string $arah): void { Auth::require('tulis'); self::form($arah, null, [], []); }
@@ -55,7 +56,7 @@ final class SuratController
     public static function destroy(string $arah, array $p): void
     {
         Auth::require('hapus');
-        $msg = Surat::delete(Db::pdo(), (int)$p['id']);
+        $msg = Surat::delete(Db::pdo(), $arah, (int)$p['id']);
         $msg ? flash($msg, 'danger') : flash(self::meta($arah)['label'] . ' berhasil dihapus.');
         redirect(self::meta($arah)['base']);
     }
@@ -68,7 +69,7 @@ final class SuratController
         if (!$path) abort(404, 'Lampiran tidak ditemukan');
         header('Content-Type: ' . (new finfo(FILEINFO_MIME_TYPE))->file($path));
         header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: attachment; filename="' . str_replace(['"', "\r", "\n", '\\'], '_', (string)$row['nama_lampiran']) . '"');
+        header('Content-Disposition: ' . content_disposition((string)$row['nama_lampiran']));
         header('Content-Length: ' . filesize($path));
         readfile($path);
     }

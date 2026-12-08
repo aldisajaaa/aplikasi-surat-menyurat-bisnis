@@ -6,10 +6,8 @@ Aplikasi web untuk satu tim kecil Divisi Bisnis: mencatat surat masuk dan surat 
 Butuh PHP 8.1+ dengan ekstensi `pdo_sqlite`, `fileinfo`, `mbstring`. Tanpa Composer/npm.
 
 ```bash
-php -d upload_max_filesize=6M -d post_max_size=8M -S 127.0.0.1:8080 -t public
+php -S 127.0.0.1:8080 -t public
 ```
-
-Batas bawaan PHP (`upload_max_filesize=2M`) lebih kecil dari batas lampiran aplikasi (5 MB), jadi dua opsi `-d` di atas perlu dipakai.
 
 Buka http://127.0.0.1:8080. Database SQLite dibuat otomatis di `storage/app.sqlite`; lampiran disimpan di `storage/uploads/` (keduanya diabaikan git).
 
@@ -27,7 +25,7 @@ Dashboard · Pengaturan (Pengguna, Referensi: Divisi, Jenis Surat, Klasifikasi S
 Dokumen = arsip unggahan file (judul, keterangan, file) dengan pilihan klasifikasi dari tabel Klasifikasi Surat.
 
 ## Lampiran
-pdf, jpg, png, doc, docx, xls, xlsx; maksimal 5 MB. Tipe dicek dari isi file, bukan hanya ekstensi. Pastikan `upload_max_filesize` ≥ 5M dan `post_max_size` > 5M (di `php -S` lewat opsi `-d`, di server lain lewat php.ini) dan folder `storage/` dapat ditulis.
+pdf, jpg, png, doc, docx, xls, xlsx; maksimal **2 MB** (sama dengan batas bawaan PHP `upload_max_filesize=2M`, jadi tidak perlu pengaturan khusus). Tipe dicek dari isi file, bukan hanya ekstensi. Pastikan folder `storage/` dapat ditulis. Bila `upload_max_filesize` di server Anda lebih kecil dari 2M, lampiran akan ditolak dengan pesan ukuran.
 
 ## Tes
 ```bash
@@ -39,4 +37,4 @@ Runner tes sederhana tanpa dependensi (PHPUnit tidak dipakai).
 `public/` front controller + aset · `config/routes.php` rute · `src/` model, Auth, Router, Upload · `src/Controllers/` · `views/` · `tests/` · `docs/superpowers/` rancangan dan rencana kerja.
 
 ## Catatan keamanan
-Sandi di-hash (`password_hash`), semua POST dilindungi token CSRF, query berparameter, output di-escape. Aplikasi ini belum diaudit; tidak ada pembatasan percobaan login (rate limit) dan tidak ada HTTPS bawaan — pasang di belakang HTTPS bila dipakai di jaringan.
+Sandi di-hash (`password_hash`), semua POST dilindungi token CSRF, query berparameter (karakter `%`/`_` pada pencarian di-escape), output di-escape. Login dikunci 15 menit setelah 5 percobaan gagal untuk username yang sama. Peran pengguna dibaca dari database pada setiap permintaan, sehingga perubahan peran/penghapusan langsung berlaku. Cookie sesi bertanda `secure` otomatis bila diakses lewat HTTPS. Dashboard memperingatkan bila akun `admin` masih memakai sandi bawaan. Aplikasi ini belum diaudit dan tidak menyediakan HTTPS sendiri — pasang di belakang HTTPS bila dipakai di jaringan.

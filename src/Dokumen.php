@@ -9,7 +9,7 @@ final class Dokumen
     public static function list(PDO $pdo, string $q, string $klasifikasi, mixed $page, int $per): array
     {
         $w = ' WHERE 1=1'; $params = [];
-        if ($q !== '') { $w .= ' AND (d.judul LIKE ? OR d.keterangan LIKE ? OR d.nama_asli LIKE ?)'; array_push($params, "%$q%", "%$q%", "%$q%"); }
+        if ($q !== '') { $e = '%' . like_escape($q) . '%'; $w .= " AND (d.judul LIKE ? ESCAPE '\\' OR d.keterangan LIKE ? ESCAPE '\\' OR d.nama_asli LIKE ? ESCAPE '\\')"; array_push($params, $e, $e, $e); }
         if ($klasifikasi !== '' && ctype_digit($klasifikasi)) { $w .= ' AND d.klasifikasi_id = ?'; $params[] = (int)$klasifikasi; }
         return paginate($pdo, "SELECT COUNT(*) FROM dokumen d$w", self::SELECT . "$w ORDER BY d.created_at DESC, d.id DESC", $params, $page, $per);
     }
@@ -36,16 +36,19 @@ final class Dokumen
         if (!$err) { try { $stored = Upload::save($file); } catch (InvalidArgumentException $e) { $err['file'] = $e->getMessage(); } }
         if ($err) return $err;
         $nama = $stored !== null ? mb_substr(basename((string)$file['name']), 0, 150) : null;
-        if ($id === null) {
-            $pdo->prepare('INSERT INTO dokumen(judul,klasifikasi_id,file,nama_asli,keterangan,diunggah_oleh,created_at) VALUES(?,?,?,?,?,?,?)')
-                ->execute([$judul, $kid, $stored, $nama, $ket, $userId, date('Y-m-d H:i:s')]);
-        } else {
-            $pdo->prepare('UPDATE dokumen SET judul=?, klasifikasi_id=?, keterangan=? WHERE id=?')->execute([$judul, $kid, $ket, $id]);
-            if ($stored !== null) {
-                $pdo->prepare('UPDATE dokumen SET file=?, nama_asli=? WHERE id=?')->execute([$stored, $nama, $id]);
-                Upload::delete($existing['file']);
+        try {
+            if ($id === null) {
+                $pdo->prepare('INSERT INTO dokumen(judul,klasifikasi_id,file,nama_asli,keterangan,diunggah_oleh,created_at) VALUES(?,?,?,?,?,?,?)')
+                    ->execute([$judul, $kid, $stored, $nama, $ket, $userId, date('Y-m-d H:i:s')]);
+            } else {
+                $pdo->prepare('UPDATE dokumen SET judul=?, klasifikasi_id=?, keterangan=? WHERE id=?')->execute([$judul, $kid, $ket, $id]);
+                if ($stored !== null) $pdo->prepare('UPDATE dokumen SET file=?, nama_asli=? WHERE id=?')->execute([$stored, $nama, $id]);
             }
+        } catch (PDOException $e) {
+            Upload::delete($stored); error_log($e->getMessage());
+            return ['judul' => 'Gagal menyimpan dokumen. Silakan coba lagi.'];
         }
+        if ($stored !== null && $existing) Upload::delete($existing['file']);
         return [];
     }
 

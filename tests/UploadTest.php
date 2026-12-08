@@ -25,10 +25,12 @@ test('upload: ekstensi tak diizinkan ditolak (php/exe)', function () {
     try { Upload::save(upFile(PDF_BODY, 'x.php')); } catch (InvalidArgumentException) { $t = true; }
     assertTrue($t);
 });
-test('upload: lebih dari 5 MB ditolak', function () {
+test('upload: lebih dari 2 MB ditolak, tepat 2 MB diterima', function () {
     $d = upDir(); $t = false;
-    try { Upload::save(upFile(PDF_BODY . str_repeat('A', 5 * 1024 * 1024), 'besar.pdf')); } catch (InvalidArgumentException) { $t = true; }
+    try { Upload::save(upFile(PDF_BODY . str_repeat('A', 2 * 1024 * 1024), 'besar.pdf')); } catch (InvalidArgumentException) { $t = true; }
     assertTrue($t); assertEq(count(glob("$d/*")), 0);
+    $exact = PDF_BODY . str_repeat('A', 2 * 1024 * 1024 - strlen(PDF_BODY)); assertEq(strlen($exact), 2 * 1024 * 1024);
+    assertTrue(Upload::save(upFile($exact, 'pas.pdf')) !== null, 'tepat 2 MB boleh');
 });
 test('upload: nama ../../x.pdf tidak keluar dari folder', function () {
     $d = upDir(); $n = Upload::save(upFile(PDF_BODY, '../../x.pdf'));
@@ -42,10 +44,10 @@ test('upload: delete hanya menghapus di folder uploads', function () {
     unlink($outside);
 });
 
-test('upload: galat batas ukuran server menyebut batas sebenarnya', function () {
+test('upload: galat batas ukuran server menyebut 2 MB', function () {
     upDir(); $m = '';
     try { Upload::save(['name' => 'a.pdf', 'tmp_name' => '', 'size' => 0, 'error' => UPLOAD_ERR_INI_SIZE]); } catch (InvalidArgumentException $e) { $m = $e->getMessage(); }
-    assertTrue(strpos($m, ini_get('upload_max_filesize')) !== false, $m);
+    assertTrue(strpos($m, '2 MB') !== false, $m);
 });
 test('upload: POST kosong dengan CONTENT_LENGTH > 0 dikenali sebagai melebihi post_max_size', function () {
     assertEq(Upload::exceedsPostLimit(['REQUEST_METHOD' => 'POST', 'CONTENT_LENGTH' => '9000000'], []), true);

@@ -65,3 +65,31 @@ function qs(array $override = []): string
 }
 
 function per_page(): int { $n = (int)($_GET['per'] ?? 10); return in_array($n, [10, 25, 50], true) ? $n : 10; }
+
+
+/** Escape karakter khusus LIKE; pakai bersama `LIKE ? ESCAPE '\'`. */
+function like_escape(string $q): string { return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q); }
+
+/** Header Content-Disposition aman: fallback ASCII + filename* UTF-8 (RFC 5987), tanpa CR/LF/kutip. */
+function content_disposition(string $name): string
+{
+    $name = str_replace(["\r", "\n", "\0"], '', $name);
+    $ascii = preg_replace('/[^\x20-\x7E]/u', '_', str_replace(['"', '\\', '/'], '_', $name));
+    return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name);
+}
+
+function is_https(array $server): bool
+{
+    return in_array(strtolower((string)($server['HTTPS'] ?? '')), ['on', '1'], true)
+        || strtolower((string)($server['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
+/** Halaman galat: di dalam layout bila sudah login, halaman polos bila belum. */
+function error_page(int $status, string $msg): void
+{
+    if (!headers_sent()) http_response_code($status);
+    $titles = [403 => 'Akses Ditolak', 404 => 'Tidak Ditemukan', 419 => 'Sesi Tidak Valid', 500 => 'Terjadi Kesalahan'];
+    $logged = Auth::user() !== null;
+    view('error', ['title' => $titles[$status] ?? 'Galat', 'subtitle' => (string)$status, 'breadcrumb' => [(string)$status],
+        'status' => $status, 'msg' => $msg, 'layout' => $logged, 'standalone' => !$logged]);
+}
