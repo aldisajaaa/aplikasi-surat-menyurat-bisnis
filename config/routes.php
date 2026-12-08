@@ -29,3 +29,5 @@ foreach (['masuk' => '/surat-masuk', 'keluar' => '/surat-keluar'] as $arah => $b
     Router::add('POST', "$base/{id}", fn($p) => SuratController::update($arah, $p));
     Router::add('POST', "$base/{id}/delete", fn($p) => SuratController::destroy($arah, $p));
 }
+
+Router::add('GET', '/buku-agenda', [AgendaController::class, 'index']);
