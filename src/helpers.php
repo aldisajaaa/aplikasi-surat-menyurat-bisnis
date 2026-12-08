@@ -41,3 +41,27 @@ final class HttpException extends Exception
 }
 
 function abort(int $status, string $msg = ''): never { throw new HttpException($status, $msg); }
+
+/** Paginasi: $sqlRows tanpa LIMIT; fungsi menambahkan LIMIT/OFFSET. */
+function paginate(PDO $pdo, string $sqlCount, string $sqlRows, array $params, mixed $page, int $perPage): array
+{
+    $perPage = max(1, $perPage);
+    $st = $pdo->prepare($sqlCount); $st->execute($params);
+    $total = (int)$st->fetchColumn();
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page = is_numeric($page) ? (int)$page : 1;
+    $page = min(max(1, $page), $pages);
+    $st = $pdo->prepare($sqlRows . ' LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage));
+    $st->execute($params);
+    $rows = $st->fetchAll();
+    return ['rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages,
+        'from' => $total ? ($page - 1) * $perPage + 1 : 0, 'to' => $total ? ($page - 1) * $perPage + count($rows) : 0];
+}
+
+/** Query string saat ini dengan override (untuk link paginasi). */
+function qs(array $override = []): string
+{
+    return '?' . http_build_query(array_merge($_GET, $override));
+}
+
+function per_page(): int { $n = (int)($_GET['per'] ?? 10); return in_array($n, [10, 25, 50], true) ? $n : 10; }
