@@ -6,6 +6,7 @@ import { getSession } from './lib/auth';
 import { errorResponse, safeBack, safeEqual, setFlash } from './lib/http';
 import { authRoutes } from './routes/auth';
 import { homeRoutes } from './routes/home';
+import { referensiRoutes } from './routes/referensi';
 
 const MAX_BODY = 3 * 1024 * 1024; // batas kasar permintaan; lampiran dibatasi 2 MB di tempat lain
 
@@ -58,6 +59,7 @@ app.use('*', async (c, next) => {
 
 app.route('/', authRoutes);
 app.route('/', homeRoutes);
+app.route('/', referensiRoutes);
 
 app.notFound((c) => errorResponse(c, 404, 'Halaman yang Anda cari tidak ditemukan.'));
 
