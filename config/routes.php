@@ -31,3 +31,11 @@ foreach (['masuk' => '/surat-masuk', 'keluar' => '/surat-keluar'] as $arah => $b
 }
 
 Router::add('GET', '/buku-agenda', [AgendaController::class, 'index']);
+
+Router::add('GET', '/dokumen', [DokumenController::class, 'index']);
+Router::add('GET', '/dokumen/create', [DokumenController::class, 'create']);
+Router::add('POST', '/dokumen', [DokumenController::class, 'store']);
+Router::add('GET', '/dokumen/{id}/edit', [DokumenController::class, 'edit']);
+Router::add('GET', '/dokumen/{id}/unduh', [DokumenController::class, 'unduh']);
+Router::add('POST', '/dokumen/{id}', [DokumenController::class, 'update']);
+Router::add('POST', '/dokumen/{id}/delete', [DokumenController::class, 'destroy']);
