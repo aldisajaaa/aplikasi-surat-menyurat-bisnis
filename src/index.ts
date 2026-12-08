@@ -5,6 +5,7 @@ import { ensureSchema } from './db/schema';
 import { getSession } from './lib/auth';
 import { errorResponse, safeBack, safeEqual, setFlash } from './lib/http';
 import { authRoutes } from './routes/auth';
+import { dokumenRoutes } from './routes/dokumen';
 import { homeRoutes } from './routes/home';
 import { penggunaRoutes } from './routes/pengguna';
 import { referensiRoutes } from './routes/referensi';
@@ -65,6 +66,7 @@ app.route('/', referensiRoutes);
 app.route('/', penggunaRoutes);
 app.route('/', suratRoutes('masuk'));
 app.route('/', suratRoutes('keluar'));
+app.route('/', dokumenRoutes);
 
 app.notFound((c) => errorResponse(c, 404, 'Halaman yang Anda cari tidak ditemukan.'));
 
