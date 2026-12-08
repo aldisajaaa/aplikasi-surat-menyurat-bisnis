@@ -8,6 +8,7 @@ import { authRoutes } from './routes/auth';
 import { homeRoutes } from './routes/home';
 import { penggunaRoutes } from './routes/pengguna';
 import { referensiRoutes } from './routes/referensi';
+import { suratRoutes } from './routes/surat';
 
 const MAX_BODY = 3 * 1024 * 1024; // batas kasar permintaan; lampiran dibatasi 2 MB di tempat lain
 
@@ -62,6 +63,8 @@ app.route('/', authRoutes);
 app.route('/', homeRoutes);
 app.route('/', referensiRoutes);
 app.route('/', penggunaRoutes);
+app.route('/', suratRoutes('masuk'));
+app.route('/', suratRoutes('keluar'));
 
 app.notFound((c) => errorResponse(c, 404, 'Halaman yang Anda cari tidak ditemukan.'));
 

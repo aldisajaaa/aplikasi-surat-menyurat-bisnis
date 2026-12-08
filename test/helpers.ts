@@ -13,6 +13,21 @@ export async function resetDb(): Promise<void> {
   for (const t of TABLES_DELETE_ORDER) await env.DB.prepare(`DELETE FROM ${t}`).run();
   await env.DB.prepare('DELETE FROM sqlite_sequence').run(); // ID kembali mulai dari 1
   await seedReferensi(env.DB);
+  const l = await env.UPLOADS.list();
+  if (l.objects.length) await env.UPLOADS.delete(l.objects.map((o) => o.key));
+}
+
+/** Kunci semua objek di R2 (untuk memastikan tak ada yang tertinggal). */
+export async function r2Keys(): Promise<string[]> {
+  return (await env.UPLOADS.list()).objects.map((o) => o.key);
+}
+
+/** Berkas uji dengan isi awal tertentu. */
+export function fakeFile(name: string, head: number[] | string = [0x25, 0x50, 0x44, 0x46], size = 64): File {
+  const bytes = new Uint8Array(Math.max(size, typeof head === 'string' ? head.length : head.length));
+  if (typeof head === 'string') bytes.set(new TextEncoder().encode(head));
+  else bytes.set(head);
+  return new File([bytes], name);
 }
 
 let userSeq = 0;
