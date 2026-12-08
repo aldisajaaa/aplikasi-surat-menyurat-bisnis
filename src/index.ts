@@ -7,7 +7,7 @@ import { errorResponse, safeBack, safeEqual, setFlash } from './lib/http';
 import { authRoutes } from './routes/auth';
 import { agendaRoutes } from './routes/agenda';
 import { dokumenRoutes } from './routes/dokumen';
-import { homeRoutes } from './routes/home';
+import { dashboardRoutes } from './routes/dashboard';
 import { penggunaRoutes } from './routes/pengguna';
 import { referensiRoutes } from './routes/referensi';
 import { suratRoutes } from './routes/surat';
@@ -62,7 +62,7 @@ app.use('*', async (c, next) => {
 });
 
 app.route('/', authRoutes);
-app.route('/', homeRoutes);
+app.route('/', dashboardRoutes);
 app.route('/', referensiRoutes);
 app.route('/', penggunaRoutes);
 app.route('/', suratRoutes('masuk'));

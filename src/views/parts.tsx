@@ -60,7 +60,7 @@ export const Sidebar: FC<{ role: Role; path: string; query: URLSearchParams }> =
         { label: 'Rekap', href: '/buku-agenda' },
       ],
     },
-    { label: 'Dokumen', icon: '▭', href: '/dokumen' },
+    { label: 'Dokumen', icon: '📄', href: '/dokumen' },
   ];
 
   const render = (items: Item[]) =>
@@ -174,5 +174,7 @@ export const DeleteForm: FC<{ action: string; csrf: string; confirm: string }> =
 );
 
 export const EditLink: FC<{ href: string }> = ({ href }) => (
-  <a class="ico-btn ico-edit" href={href} title="Ubah">✎</a>
+  <>
+    <a class="ico-btn ico-edit" href={href} title="Ubah">✎</a>{' '}
+  </>
 );
