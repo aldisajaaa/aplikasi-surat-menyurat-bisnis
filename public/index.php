@@ -14,6 +14,10 @@ Db::seed($pdo);
 require APP_ROOT . '/config/routes.php';
 try {
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    if (Upload::exceedsPostLimit($_SERVER, $_POST) && Auth::user()) {
+        flash('Data yang dikirim terlalu besar (batas server ' . ini_get('post_max_size') . '). Lampiran maksimal 5 MB; formulir perlu diisi ulang.', 'danger');
+        redirect($_SERVER['HTTP_REFERER'] ?? '/');
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') Auth::checkCsrf();
     if ($path !== '/login') Auth::require('lihat');
     Router::dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

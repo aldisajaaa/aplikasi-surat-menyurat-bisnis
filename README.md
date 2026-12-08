@@ -6,8 +6,10 @@ Aplikasi web untuk satu tim kecil Divisi Bisnis: mencatat surat masuk dan surat 
 Butuh PHP 8.1+ dengan ekstensi `pdo_sqlite`, `fileinfo`, `mbstring`. Tanpa Composer/npm.
 
 ```bash
-php -S 127.0.0.1:8080 -t public
+php -d upload_max_filesize=6M -d post_max_size=8M -S 127.0.0.1:8080 -t public
 ```
+
+Batas bawaan PHP (`upload_max_filesize=2M`) lebih kecil dari batas lampiran aplikasi (5 MB), jadi dua opsi `-d` di atas perlu dipakai.
 
 Buka http://127.0.0.1:8080. Database SQLite dibuat otomatis di `storage/app.sqlite`; lampiran disimpan di `storage/uploads/` (keduanya diabaikan git).
 
@@ -25,7 +27,7 @@ Dashboard · Pengaturan (Pengguna, Referensi: Divisi, Jenis Surat, Klasifikasi S
 Dokumen = arsip unggahan file (judul, keterangan, file) dengan pilihan klasifikasi dari tabel Klasifikasi Surat.
 
 ## Lampiran
-pdf, jpg, png, doc, docx, xls, xlsx; maksimal 5 MB. Tipe dicek dari isi file, bukan hanya ekstensi. Bila memakai server selain `php -S`, pastikan `upload_max_filesize` dan `post_max_size` ≥ 5M dan folder `storage/` dapat ditulis.
+pdf, jpg, png, doc, docx, xls, xlsx; maksimal 5 MB. Tipe dicek dari isi file, bukan hanya ekstensi. Pastikan `upload_max_filesize` ≥ 5M dan `post_max_size` > 5M (di `php -S` lewat opsi `-d`, di server lain lewat php.ini) dan folder `storage/` dapat ditulis.
 
 ## Tes
 ```bash

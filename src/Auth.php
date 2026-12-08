@@ -9,6 +9,15 @@ final class Auth
         'pembaca' => ['lihat'],
     ];
 
+    private static ?PDO $pdo = null;
+    private static ?array $cache = null;
+
+    /** Kosongkan cache pengguna (dan override DB) — dipakai tes. */
+    public static function reset(): void { self::$pdo = null; self::$cache = null; }
+
+    /** Buang cache pengguna saja, memaksa baca ulang dari DB. */
+    public static function forget(): void { self::$cache = null; }
+
     private static function start(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE && !defined('APP_TESTING')) {
@@ -21,21 +30,34 @@ final class Auth
     {
         self::start();
         $pdo ??= Db::pdo();
+        self::$pdo = $pdo; self::$cache = null;
         $st = $pdo->prepare('SELECT * FROM users WHERE username = ?');
         $st->execute([$username]);
         $u = $st->fetch();
         if (!$u || !password_verify($password, $u['password_hash'])) return false;
         if (session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
-        unset($u['password_hash']);
-        $_SESSION['user'] = $u;
+        $_SESSION['uid'] = (int)$u['id'];
         return true;
     }
 
-    public static function user(): ?array { self::start(); return $_SESSION['user'] ?? null; }
+    /** Pengguna saat ini, dibaca dari DB (sekali per request) agar perubahan peran/hapus langsung berlaku. */
+    public static function user(): ?array
+    {
+        self::start();
+        $uid = $_SESSION['uid'] ?? null;
+        if (!$uid) return null;
+        if (self::$cache !== null && (int)self::$cache['id'] === (int)$uid) return self::$cache;
+        $st = (self::$pdo ?? Db::pdo())->prepare('SELECT id, nama, username, role FROM users WHERE id = ?');
+        $st->execute([$uid]);
+        $u = $st->fetch();
+        if (!$u) { unset($_SESSION['uid']); self::$cache = null; return null; }
+        return self::$cache = $u;
+    }
 
     public static function logout(): void
     {
         self::start();
+        self::$cache = null;
         $_SESSION = [];
         if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
     }

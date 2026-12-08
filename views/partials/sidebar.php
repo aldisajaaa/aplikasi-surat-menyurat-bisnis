@@ -14,7 +14,7 @@ $utama = [
   ['Buku Agenda', null, '&#9636;', [['Rekap', '/buku-agenda']]],
   ['Dokumen', '/dokumen', '&#128196;', null],
 ];
-$render = function (array $items) use ($is) {
+$render = function (array $items) use ($is, $path) {
   foreach ($items as [$label, $href, $icon, $sub]) {
     if ($sub === null) {
       echo '<a class="nav-item' . ($is($href) ? ' active' : '') . '" href="' . e($href) . '"><span class="ico">' . $icon . '</span><span>' . e($label) . '</span></a>';

@@ -43,7 +43,7 @@ test('surat: perihal HTML tampil ter-escape (XSS)', function () {
     $p = srDb(); loginAs('super_admin');
     Surat::save($p, 'masuk', null, srIn(['perihal' => '<script>alert(1)</script>', 'pihak' => '<b>x</b>']), 1);
     $pg = Surat::list($p, 'masuk', '', 1, 10);
-    ob_start(); view('surat/index', ['layout' => false, 'arah' => 'masuk', 'pg' => $pg, 'title' => 't', 'subtitle' => '', 'breadcrumb' => []]); $html = ob_get_clean();
+    ob_start(); view('surat/index', ['layout' => false, 'arah' => 'masuk', 'm' => ['label' => 'Surat Masuk', 'pihak' => 'Pengirim', 'base' => '/surat-masuk'], 'pg' => $pg, 'title' => 't', 'subtitle' => '', 'breadcrumb' => []]); $html = ob_get_clean();
     assertTrue(strpos($html, '<script>alert(1)</script>') === false, 'script mentah');
     assertTrue(strpos($html, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false);
 });

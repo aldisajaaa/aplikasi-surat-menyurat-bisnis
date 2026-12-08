@@ -16,6 +16,12 @@ final class Upload
         'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
     ];
 
+    /** PHP mengosongkan $_POST bila body melebihi post_max_size; deteksi kasus itu. */
+    public static function exceedsPostLimit(array $server, array $post): bool
+    {
+        return ($server['REQUEST_METHOD'] ?? '') === 'POST' && (int)($server['CONTENT_LENGTH'] ?? 0) > 0 && $post === [];
+    }
+
     public static function dir(): string { return self::$dir ?? APP_ROOT . '/storage/uploads'; }
 
     /** @return ?string nama file tersimpan; null bila tidak ada file. @throws InvalidArgumentException */
@@ -23,7 +29,7 @@ final class Upload
     {
         if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
         $err = $file['error'];
-        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new InvalidArgumentException('Ukuran lampiran maksimal 5 MB.');
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new InvalidArgumentException('Ukuran lampiran melebihi batas server (' . ini_get('upload_max_filesize') . '). Batas aplikasi 5 MB; naikkan upload_max_filesize di PHP bila perlu.');
         if ($err !== UPLOAD_ERR_OK) throw new InvalidArgumentException('Lampiran gagal diunggah.');
         $tmp = (string)$file['tmp_name'];
         if (!is_file($tmp) || filesize($tmp) > self::MAX_BYTES) throw new InvalidArgumentException('Ukuran lampiran maksimal 5 MB.');

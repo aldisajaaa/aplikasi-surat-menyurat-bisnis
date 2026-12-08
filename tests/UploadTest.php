@@ -41,3 +41,15 @@ test('upload: delete hanya menghapus di folder uploads', function () {
     $n = Upload::save(upFile(PDF_BODY, 'a.pdf')); Upload::delete($n); assertTrue(!is_file("$d/$n"));
     unlink($outside);
 });
+
+test('upload: galat batas ukuran server menyebut batas sebenarnya', function () {
+    upDir(); $m = '';
+    try { Upload::save(['name' => 'a.pdf', 'tmp_name' => '', 'size' => 0, 'error' => UPLOAD_ERR_INI_SIZE]); } catch (InvalidArgumentException $e) { $m = $e->getMessage(); }
+    assertTrue(strpos($m, ini_get('upload_max_filesize')) !== false, $m);
+});
+test('upload: POST kosong dengan CONTENT_LENGTH > 0 dikenali sebagai melebihi post_max_size', function () {
+    assertEq(Upload::exceedsPostLimit(['REQUEST_METHOD' => 'POST', 'CONTENT_LENGTH' => '9000000'], []), true);
+    assertEq(Upload::exceedsPostLimit(['REQUEST_METHOD' => 'POST', 'CONTENT_LENGTH' => '9000000'], ['a' => 'b']), false);
+    assertEq(Upload::exceedsPostLimit(['REQUEST_METHOD' => 'GET', 'CONTENT_LENGTH' => '0'], []), false);
+    assertEq(Upload::exceedsPostLimit(['REQUEST_METHOD' => 'POST'], []), false);
+});

@@ -44,3 +44,11 @@ test('smoke: belum login → redirect ke /login', function () {
     smokeSetup(); $_SESSION = []; $to = null;
     try { Auth::require('lihat'); } catch (RedirectException $r) { $to = $r->to; } assertEq($to, '/login');
 });
+
+test('sidebar: tanpa peringatan PHP dan sub-menu aktif tersorot', function () {
+    smokeSetup(); loginAs('super_admin'); $_SERVER['REQUEST_URI'] = '/referensi/divisi';
+    set_error_handler(function ($no, $str) { throw new Exception("PHP warning: $str"); });
+    try { ob_start(); require APP_ROOT . '/views/partials/sidebar.php'; $h = ob_get_clean(); } finally { restore_error_handler(); unset($_SERVER['REQUEST_URI']); }
+    assertTrue(strpos($h, 'nav-sub-item active" href="/referensi/divisi"') !== false, 'sub-item aktif');
+    assertTrue(strpos($h, 'nav-group open') !== false, 'grup terbuka');
+});
