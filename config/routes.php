@@ -11,3 +11,10 @@ Router::add('POST', '/referensi/{type}', [ReferensiController::class, 'store']);
 Router::add('GET', '/referensi/{type}/{id}/edit', [ReferensiController::class, 'edit']);
 Router::add('POST', '/referensi/{type}/{id}', [ReferensiController::class, 'update']);
 Router::add('POST', '/referensi/{type}/{id}/delete', [ReferensiController::class, 'destroy']);
+
+Router::add('GET', '/pengguna', [PenggunaController::class, 'index']);
+Router::add('GET', '/pengguna/create', [PenggunaController::class, 'create']);
+Router::add('POST', '/pengguna', [PenggunaController::class, 'store']);
+Router::add('GET', '/pengguna/{id}/edit', [PenggunaController::class, 'edit']);
+Router::add('POST', '/pengguna/{id}', [PenggunaController::class, 'update']);
+Router::add('POST', '/pengguna/{id}/delete', [PenggunaController::class, 'destroy']);
