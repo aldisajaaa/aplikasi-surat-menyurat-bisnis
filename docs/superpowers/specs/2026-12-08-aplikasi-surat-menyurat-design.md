@@ -29,6 +29,9 @@ Dashboard | Pengaturan: Pengguna, Referensi (Divisi, Jenis Surat, Klasifikasi Su
 - UI: sidebar gelap, header dengan nama pengguna, tombol tema, tabel dengan aksi edit/hapus.
 - Keamanan: password hash, CSRF, validasi upload, query berparameter, escape output.
 
+## Tambahan (permintaan pengguna setelah persetujuan)
+Menu **Dokumen** di Menu Utama: arsip upload dokumen (judul, file, keterangan) dengan pilihan klasifikasi dari tabel Klasifikasi Surat. Tafsiran Claude atas "satu kolom lagi khusus upload dokumen beserta pilihan klasifikasi dokumen"; bila yang dimaksud hanya kolom di form surat, ubah.
+
 ## Konstrain
 Hanya tulis di repositori ini, commit ke branch `claude/great-bardeen-vkf9mq`, tanpa deploy.
 

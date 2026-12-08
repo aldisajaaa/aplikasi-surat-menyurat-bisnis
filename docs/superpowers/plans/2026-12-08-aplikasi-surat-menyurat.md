@@ -81,7 +81,7 @@ storage/ (gitignored: app.sqlite, uploads/)
 
 **Interfaces:**
 - Produces: `paginate(PDO $pdo, string $sqlCount, string $sqlRows, array $params, int $page, int $perPage): array{rows:array,total:int,page:int,pages:int,from:int,to:int}`; `view()` membungkus ke layout dengan data `title`, `subtitle`, `breadcrumb` (array label).
-- Sidebar: Dashboard; heading PENGATURAN (Pengguna, Referensi ▸ Divisi/Jenis Surat/Klasifikasi Surat) hanya untuk super_admin; heading MENU UTAMA (Surat Masuk ▸ Daftar/Tambah, Surat Keluar ▸ Daftar/Tambah, Buku Agenda ▸ Rekap). Item aktif disorot; submenu bisa buka-tutup; tombol collapse sidebar; header dengan nama + peran pengguna dan tombol tema terang/gelap (disimpan di localStorage).
+- Sidebar: Dashboard; heading PENGATURAN (Pengguna, Referensi ▸ Divisi/Jenis Surat/Klasifikasi Surat) hanya untuk super_admin; heading MENU UTAMA (Surat Masuk ▸ Daftar/Tambah, Surat Keluar ▸ Daftar/Tambah, Buku Agenda ▸ Rekap, Dokumen). Item aktif disorot; submenu bisa buka-tutup; tombol collapse sidebar; header dengan nama + peran pengguna dan tombol tema terang/gelap (disimpan di localStorage).
 - Partial tabel: tombol Tambah (ikon + teks, biru), input "Filter" (`q`), pilihan "Show" (10/25/50), tabel dengan kolom NO., aksi edit (oranye) / hapus (merah, konfirmasi), teks "Showing X to Y of Z entries", Previous/halaman/Next.
 
 - [ ] **Step 1:** `PaginateTest` (DB memori): 25 baris, perPage 10 → pages 3; halaman 2 from=11 to=20; page di luar rentang di-clamp; page non-angka → 1; total 0 → from=0,to=0.
@@ -129,12 +129,21 @@ storage/ (gitignored: app.sqlite, uploads/)
 - [ ] **Step 1:** Tes: rentang inklusif di kedua ujung; filter arah; `dari > sampai` → `error` terisi dan rows kosong; tanggal salah → error; tanpa data → rows kosong tanpa error.
 - [ ] **Step 2:** FAIL → implementasi → PASS. Verifikasi cetak: Playwright `page.pdf()` dari halaman agenda, pastikan sidebar tidak muncul. Commit `feat: buku agenda`.
 
-### Task 8: Dashboard, README, verifikasi menyeluruh
+### Task 8: Dokumen (arsip upload + klasifikasi)
+
+**Files:** Create `src/Controllers/DokumenController.php`, `views/dokumen/{index,form}.php`, `tests/DokumenTest.php`; Modify `public/index.php`, `src/Db.php` (tabel), `views/partials/sidebar.php` (menu).
+
+**Interfaces:** Consumes `Upload::save/delete` (Task 6), `paginate`, tabel `klasifikasi`. Produces tabel `dokumen(id, judul, klasifikasi_id NOT NULL, file NOT NULL, nama_asli, keterangan, diunggah_oleh, created_at)`; rute `/dokumen` (daftar `?q=&per=&page=`, filter juga `?klasifikasi=`), `/dokumen/create`, `POST /dokumen`, `/dokumen/{id}/edit`, `POST /dokumen/{id}`, `POST /dokumen/{id}/delete`, `GET /dokumen/{id}/unduh`. Form: Judul, Klasifikasi (dropdown dari tabel klasifikasi), Keterangan, File (wajib saat buat, opsional saat ubah). Kolom daftar: NO., JUDUL, KLASIFIKASI, FILE, DIUNGGAH, AKSI. Tulis butuh `tulis`, hapus butuh `hapus`. Menu sidebar "Dokumen" di MENU UTAMA.
+
+- [ ] **Step 1:** `DokumenTest`: simpan dokumen valid; tanpa file saat buat ditolak; klasifikasi tidak ada ditolak; judul kosong ditolak; file palsu ditolak; hapus dokumen menghapus file; ganti file menghapus file lama; pembaca tidak bisa tulis; filter klasifikasi bekerja.
+- [ ] **Step 2:** FAIL → implementasi → PASS. Commit `feat: modul dokumen`.
+
+### Task 9: Dashboard, README, verifikasi menyeluruh
 
 **Files:** Create `src/Controllers/DashboardController.php`, `views/dashboard.php`, `README.md` (timpa), `tests/SmokeTest.php`.
 
 **Interfaces:** Dashboard: kartu jumlah surat masuk/keluar bulan ini dan total, 5 surat terbaru. README: cara menjalankan (`php -S`), akun awal + peringatan ganti sandi, peran, struktur, cara menjalankan tes, catatan "belum di-deploy".
 
-- [ ] **Step 1:** `SmokeTest`: DB baru → seed → login admin → semua rute GET utama mengembalikan 200 (render lewat `ob_start` pada router) dan staf/pembaca mendapat 403 di `/pengguna`.
+- [ ] **Step 1:** `SmokeTest` (termasuk `/dokumen`): DB baru → seed → login admin → semua rute GET utama mengembalikan 200 (render lewat `ob_start` pada router) dan staf/pembaca mendapat 403 di `/pengguna`.
 - [ ] **Step 2:** Implementasi → `php tests/run.php` semua PASS.
 - [ ] **Step 3:** Jalankan server, telusuri tiap menu dengan Playwright, screenshot Divisi dan bandingkan dengan referensi; perbaiki selisih mencolok. Commit `feat: dashboard, readme` lalu `git push -u origin claude/great-bardeen-vkf9mq`.
