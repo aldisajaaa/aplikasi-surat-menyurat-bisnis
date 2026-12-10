@@ -7,7 +7,7 @@ export const LoginPage: FC<Props> = ({ csrf, error, notice, username }) => (
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width,initial-scale=1" />
-      <title>Masuk - Surat Menyurat Bisnis</title>
+      <title>Masuk - ASAMURAT</title>
       <link rel="stylesheet" href="/assets/app.css" />
     </head>
     <body class="login-body">
@@ -15,7 +15,7 @@ export const LoginPage: FC<Props> = ({ csrf, error, notice, username }) => (
       <div class="login-wrap">
       <img class="login-logo" src="/assets/logo.png" alt="KTMBS" />
       <form class="login-card" method="post" action="/login">
-        <h1>Surat Menyurat</h1>
+        <h1>ASAMURAT</h1><p class="tagline">Aplikasi Sederhana Manajemen Surat</p>
         <p class="muted">Masuk untuk melanjutkan</p>
         {notice ? <div class="alert alert-danger">{notice}</div> : null}
         {error ? <div class="alert alert-danger">{error}</div> : null}

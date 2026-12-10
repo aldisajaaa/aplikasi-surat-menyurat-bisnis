@@ -20,13 +20,13 @@ export const Layout: FC<PropsWithChildren<LayoutProps>> = (p) => (
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width,initial-scale=1" />
-      <title>{p.title + (p.subtitle ? ` - ${p.subtitle}` : '')} | Surat Menyurat Bisnis</title>
+      <title>{p.title + (p.subtitle ? ` - ${p.subtitle}` : '')} | ASAMURAT</title>
       <link rel="stylesheet" href="/assets/app.css" />
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
     </head>
     <body>
       <header class="topbar">
-        <div class="brand"><a class="brand-logo" href="/" title="Dashboard"><img src="/assets/logo.png" alt="KTMBS" /></a><span class="brand-name">Surat Menyurat</span></div>
+        <div class="brand"><a class="brand-logo" href="/" title="Dashboard"><img src="/assets/logo.png" alt="KTMBS" /></a><span class="brand-name" title="Aplikasi Sederhana Manajemen Surat">ASAMURAT</span></div>
         <div class="topbar-user">
           <span class="avatar">{(p.user.nama[0] ?? '?').toUpperCase()}</span>
           <span>
