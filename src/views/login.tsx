@@ -11,6 +11,9 @@ export const LoginPage: FC<Props> = ({ csrf, error, notice, username }) => (
       <link rel="stylesheet" href="/assets/app.css" />
     </head>
     <body class="login-body">
+      <div class="dots"></div>
+      <div class="login-wrap">
+      <img class="login-logo" src="/assets/logo.png" alt="KTMBS" />
       <form class="login-card" method="post" action="/login">
         <h1>Surat Menyurat</h1>
         <p class="muted">Masuk untuk melanjutkan</p>
@@ -27,6 +30,7 @@ export const LoginPage: FC<Props> = ({ csrf, error, notice, username }) => (
         </label>
         <button class="btn btn-primary" type="submit">Masuk</button>
       </form>
+      </div>
     </body>
   </html>
 );
