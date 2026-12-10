@@ -34,7 +34,8 @@ export async function saveDokumen(
   userId: number,
   file: File | null,
 ): Promise<Record<string, string>> {
-  const { DB: db, UPLOADS: bucket } = env;
+  const { DB: db } = env;
+  const bucket = db;
   const judul = input.judul.trim();
   const ket = input.keterangan.trim();
   const kid = input.klasifikasi_id;
@@ -90,6 +91,6 @@ export async function deleteDokumen(env: SuratEnv, id: number): Promise<string |
   const d = await findDokumen(env.DB, id);
   if (!d) return 'Dokumen tidak ditemukan.';
   await env.DB.prepare('DELETE FROM dokumen WHERE id = ?').bind(id).run();
-  await deleteUpload(env.UPLOADS, d.file).catch(() => undefined);
+  await deleteUpload(env.DB, d.file).catch(() => undefined);
   return null;
 }

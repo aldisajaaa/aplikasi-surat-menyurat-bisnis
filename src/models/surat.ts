@@ -9,7 +9,7 @@ export type SuratRow = {
   klasifikasi_kode: string; klasifikasi_nama: string; divisi_nama: string; jenis_nama: string;
 };
 export type Opt = { id: number; label: string };
-export type SuratEnv = { DB: D1Database; UPLOADS: R2Bucket };
+export type SuratEnv = { DB: D1Database };
 
 const SELECT = `SELECT s.*, k.kode AS klasifikasi_kode, k.nama AS klasifikasi_nama, d.nama AS divisi_nama, j.nama AS jenis_nama
   FROM surat s JOIN klasifikasi k ON k.id = s.klasifikasi_id JOIN divisi d ON d.id = s.divisi_id JOIN jenis_surat j ON j.id = s.jenis_id`;
@@ -53,7 +53,8 @@ export async function saveSurat(
   userId: number,
   file: File | null,
 ): Promise<Record<string, string>> {
-  const { DB: db, UPLOADS: bucket } = env;
+  const { DB: db } = env;
+  const bucket = db;
   const v: Record<string, string> = {};
   const err: Record<string, string> = {};
   const lbl = { nomor: 'Nomor surat', pihak: arah === 'masuk' ? 'Pengirim' : 'Tujuan', perihal: 'Perihal' };
@@ -123,6 +124,6 @@ export async function deleteSurat(env: SuratEnv, arah: Arah, id: number): Promis
   const row = await env.DB.prepare('SELECT lampiran FROM surat WHERE id = ? AND arah = ?').bind(id, arah).first<{ lampiran: string | null }>();
   if (!row) return 'Surat tidak ditemukan.';
   await env.DB.prepare('DELETE FROM surat WHERE id = ? AND arah = ?').bind(id, arah).run();
-  await deleteUpload(env.UPLOADS, row.lampiran).catch(() => undefined);
+  await deleteUpload(env.DB, row.lampiran).catch(() => undefined);
   return null;
 }
