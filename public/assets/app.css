@@ -117,3 +117,4 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(2,128,69,.35);out
 .btn-primary:hover,.btn-add:hover .plus{filter:brightness(1.08)}
 [data-theme=dark] .btn-add{background:rgba(2,128,69,.18);color:#5fd49a}
 [data-theme=dark]{--accent:#0a9b57}
+.tagline{margin:.25rem 0 0;font-size:.85rem;opacity:.75;text-align:center}

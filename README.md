@@ -1,4 +1,4 @@
-# Aplikasi Surat Menyurat Bisnis
+# ASAMURAT — Aplikasi Sederhana Manajemen Surat
 
 Aplikasi surat masuk/keluar, Buku Agenda (rekap cetak per periode), dan arsip Dokumen untuk satu tim kecil Divisi Bisnis, dengan tiga peran (Super Admin, Staf, Pembaca).
 
