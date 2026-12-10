@@ -4,7 +4,7 @@ import { can } from '../lib/auth';
 import { page, requireAksi, setFlash, str, type Ctx } from '../lib/http';
 import { perPageOf } from '../lib/paginate';
 import { getUpload, isUploadKey } from '../lib/upload';
-import { contentDisposition } from '../lib/validate';
+import { fileResponse, Preview } from '../lib/preview';
 import { deleteDokumen, findDokumen, listDokumen, saveDokumen, type DokumenRow } from '../models/dokumen';
 import { suratOptions, type Opt } from '../models/surat';
 import { DeleteForm, EditLink, Pagination, TableTools } from '../views/parts';
@@ -106,7 +106,7 @@ dokumenRoutes.get('/dokumen', async (c) => {
               <tr>
                 <td>{pg.from + i}.</td>
                 <td>
-                  <strong>{d.judul}</strong>
+                  <a href={`/dokumen/${d.id}`}><strong>{d.judul}</strong></a>
                   {d.keterangan ? (
                     <>
                       <br />
@@ -151,21 +151,37 @@ dokumenRoutes.get('/dokumen/:id/edit', async (c) => {
   return renderForm(c, d, { judul: d.judul, klasifikasi_id: String(d.klasifikasi_id), keterangan: d.keterangan ?? '' }, {});
 });
 
+dokumenRoutes.get('/dokumen/:id', async (c) => {
+  requireAksi(c, 'lihat');
+  const d = await findDokumen(c.env.DB, idOf(c));
+  if (!d) throw new HttpError(404, 'Data tidak ditemukan.');
+  const body = (
+    <>
+      <div class="card">
+        <table class="tbl">
+          <tbody>
+            <tr><th>Judul</th><td>{d.judul}</td></tr>
+            <tr><th>Klasifikasi</th><td>{`${d.klasifikasi_kode} - ${d.klasifikasi_nama}`}</td></tr>
+            <tr><th>Keterangan</th><td>{d.keterangan || '-'}</td></tr>
+            <tr><th>File</th><td><a href={`/dokumen/${d.id}/unduh`}>{d.nama_asli}</a></td></tr>
+            <tr><th>Diunggah</th><td>{`${d.created_at.slice(0, 10)} oleh ${d.pengunggah}`}</td></tr>
+          </tbody>
+        </table>
+        <p><a class="btn btn-light" href="/dokumen">Kembali</a></p>
+      </div>
+      <Preview src={`/dokumen/${d.id}/unduh`} fileKey={d.file} name={d.nama_asli} />
+    </>
+  );
+  return page(c, { title: 'Dokumen', subtitle: 'Detail', breadcrumb: ['Dokumen', 'Detail'] }, body);
+});
+
 dokumenRoutes.get('/dokumen/:id/unduh', async (c) => {
   requireAksi(c, 'lihat');
   const d = await findDokumen(c.env.DB, idOf(c));
   if (!d || !isUploadKey(d.file)) throw new HttpError(404, 'File tidak ditemukan.');
   const obj = await getUpload(c.env.DB, d.file);
   if (!obj) throw new HttpError(404, 'File tidak ditemukan.');
-  return new Response(obj.bytes, {
-    headers: {
-      'content-type': obj.contentType,
-      'content-length': String(obj.bytes.length),
-      'x-content-type-options': 'nosniff',
-      'content-disposition': contentDisposition(d.nama_asli ?? 'dokumen'),
-      'cache-control': 'private, no-store',
-    },
-  });
+  return fileResponse(obj.bytes, obj.contentType, d.file, d.nama_asli ?? 'dokumen', c.req.query('inline') === '1');
 });
 
 async function persist(c: Ctx, id: number | null) {

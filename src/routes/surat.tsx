@@ -3,7 +3,7 @@ import { HttpError, type AppEnv } from '../env';
 import { page, requireAksi, setFlash, str, type Ctx } from '../lib/http';
 import { perPageOf } from '../lib/paginate';
 import { getUpload, isUploadKey } from '../lib/upload';
-import { contentDisposition } from '../lib/validate';
+import { fileResponse, Preview } from '../lib/preview';
 import { can } from '../lib/auth';
 import { deleteSurat, findSurat, listSurat, saveSurat, suratOptions, type Arah, type Opt, type SuratRow } from '../models/surat';
 import { DeleteForm, EditLink, Pagination, TableTools } from '../views/parts';
@@ -183,6 +183,7 @@ export function suratRoutes(arah: Arah): Hono<AppEnv> {
     const s = await findSurat(c.env.DB, arah, idOf(c));
     if (!s) throw new HttpError(404, 'Data tidak ditemukan.');
     const body = (
+      <>
       <div class="card">
         <table class="tbl">
           <tbody>
@@ -198,6 +199,8 @@ export function suratRoutes(arah: Arah): Hono<AppEnv> {
         </table>
         <p><a class="btn btn-light" href={m.base}>Kembali</a></p>
       </div>
+      <Preview src={`${m.base}/${s.id}/lampiran`} fileKey={s.lampiran} name={s.nama_lampiran} />
+      </>
     );
     return page(c, { title: m.label, subtitle: 'Detail', breadcrumb: [m.label, 'Detail'] }, body);
   });
@@ -215,15 +218,7 @@ export function suratRoutes(arah: Arah): Hono<AppEnv> {
     if (!s?.lampiran || !isUploadKey(s.lampiran)) throw new HttpError(404, 'Lampiran tidak ditemukan.');
     const obj = await getUpload(c.env.DB, s.lampiran);
     if (!obj) throw new HttpError(404, 'Lampiran tidak ditemukan.');
-    return new Response(obj.bytes, {
-      headers: {
-        'content-type': obj.contentType,
-        'content-length': String(obj.bytes.length),
-        'x-content-type-options': 'nosniff',
-        'content-disposition': contentDisposition(s.nama_lampiran ?? 'lampiran'),
-        'cache-control': 'private, no-store',
-      },
-    });
+    return fileResponse(obj.bytes, obj.contentType, s.lampiran, s.nama_lampiran ?? 'lampiran', c.req.query('inline') === '1');
   });
 
   async function persist(c: Ctx, id: number | null) {

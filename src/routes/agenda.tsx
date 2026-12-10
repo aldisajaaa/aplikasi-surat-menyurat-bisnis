@@ -23,6 +23,7 @@ agendaRoutes.get('/buku-agenda', async (c) => {
   const sampai = one(q, 'sampai', now.monthEnd);
   const arah = one(q, 'arah', 'semua');
   const { rows, error } = await rekap(c.env.DB, dari, sampai, arah);
+  const pratinjau = q.get('pratinjau') === '1';
   const body = (
     <div class="card">
       <form method="get" class="tools no-print" style="justify-content:flex-start;align-items:flex-end">
@@ -46,13 +47,17 @@ agendaRoutes.get('/buku-agenda', async (c) => {
         </label>
         <button class="btn btn-primary" type="submit">Tampilkan</button>
         {!error ? (
-          <button class="btn btn-light" type="button" onclick="window.print()">Cetak</button>
+          <>
+            <button class="btn btn-light" type="submit" name="pratinjau" value="1">Pratinjau Cetak</button>
+            <button class="btn btn-light" type="button" onclick="window.print()">Cetak</button>
+          </>
         ) : null}
       </form>
       {error ? (
         <div class="alert alert-danger">{error}</div>
       ) : (
-        <>
+        <div class={pratinjau ? 'paper-stage' : ''}>
+         <div class={pratinjau ? 'paper' : ''}>
           <div class="print-head">
             <h2 style="margin:0 0 4px">Buku Agenda</h2>
             <p class="muted" style="margin:0 0 12px">
@@ -85,7 +90,8 @@ agendaRoutes.get('/buku-agenda', async (c) => {
               </tbody>
             </table>
           </div>
-        </>
+         </div>
+        </div>
       )}
     </div>
   );
