@@ -4,7 +4,7 @@ import { createSession } from '../src/lib/auth';
 import { hashPassword } from '../src/lib/crypto';
 import { ensureSchema, resetSchemaMemo, seedReferensi } from '../src/db/schema';
 
-const TABLES_DELETE_ORDER = ['sessions', 'login_attempts', 'surat', 'dokumen', 'users', 'klasifikasi', 'jenis_surat', 'divisi'];
+const TABLES_DELETE_ORDER = ['sessions', 'login_attempts', 'surat', 'dokumen', 'berkas_chunk', 'users', 'klasifikasi', 'jenis_surat', 'divisi'];
 
 /** Kosongkan semua tabel, buat skema bila perlu, isi ulang data referensi. */
 export async function resetDb(): Promise<void> {
@@ -13,13 +13,11 @@ export async function resetDb(): Promise<void> {
   for (const t of TABLES_DELETE_ORDER) await env.DB.prepare(`DELETE FROM ${t}`).run();
   await env.DB.prepare('DELETE FROM sqlite_sequence').run(); // ID kembali mulai dari 1
   await seedReferensi(env.DB);
-  const l = await env.UPLOADS.list();
-  if (l.objects.length) await env.UPLOADS.delete(l.objects.map((o) => o.key));
 }
 
-/** Kunci semua objek di R2 (untuk memastikan tak ada yang tertinggal). */
-export async function r2Keys(): Promise<string[]> {
-  return (await env.UPLOADS.list()).objects.map((o) => o.key);
+/** Kunci semua berkas tersimpan di D1 (untuk memastikan tak ada yang tertinggal). */
+export async function storedKeys(): Promise<string[]> {
+  return (await env.DB.prepare('SELECT DISTINCT key FROM berkas_chunk').all<{ key: string }>()).results.map((o) => o.key);
 }
 
 /** Berkas uji dengan isi awal tertentu. */

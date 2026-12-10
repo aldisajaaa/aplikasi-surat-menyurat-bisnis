@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { HttpError, type AppEnv } from '../env';
 import { page, requireAksi, setFlash, str, type Ctx } from '../lib/http';
 import { perPageOf } from '../lib/paginate';
-import { isUploadKey } from '../lib/upload';
+import { getUpload, isUploadKey } from '../lib/upload';
 import { contentDisposition } from '../lib/validate';
 import { can } from '../lib/auth';
 import { deleteSurat, findSurat, listSurat, saveSurat, suratOptions, type Arah, type Opt, type SuratRow } from '../models/surat';
@@ -213,12 +213,12 @@ export function suratRoutes(arah: Arah): Hono<AppEnv> {
     requireAksi(c, 'lihat');
     const s = await findSurat(c.env.DB, arah, idOf(c));
     if (!s?.lampiran || !isUploadKey(s.lampiran)) throw new HttpError(404, 'Lampiran tidak ditemukan.');
-    const obj = await c.env.UPLOADS.get(s.lampiran);
+    const obj = await getUpload(c.env.DB, s.lampiran);
     if (!obj) throw new HttpError(404, 'Lampiran tidak ditemukan.');
-    return new Response(obj.body, {
+    return new Response(obj.bytes, {
       headers: {
-        'content-type': obj.httpMetadata?.contentType ?? 'application/octet-stream',
-        'content-length': String(obj.size),
+        'content-type': obj.contentType,
+        'content-length': String(obj.bytes.length),
         'x-content-type-options': 'nosniff',
         'content-disposition': contentDisposition(s.nama_lampiran ?? 'lampiran'),
         'cache-control': 'private, no-store',

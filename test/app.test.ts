@@ -86,7 +86,7 @@ describe('login', () => {
     // Simulasikan lewat ensureAdmin: aplikasi uji punya secret, jadi kosongkan pengguna dan cek jalur pesan lewat modul.
     const { ensureAdmin } = await import('../src/lib/auth');
     await env.DB.prepare('DELETE FROM users').run();
-    expect(await ensureAdmin({ DB: env.DB, UPLOADS: env.UPLOADS, ASSETS: env.ASSETS })).toBe('missing_secret');
+    expect(await ensureAdmin({ DB: env.DB, ASSETS: env.ASSETS })).toBe('missing_secret');
     expect((await env.DB.prepare('SELECT COUNT(*) c FROM users').first<{ c: number }>())!.c).toBe(0);
   });
 });

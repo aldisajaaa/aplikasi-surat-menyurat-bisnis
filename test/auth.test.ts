@@ -5,7 +5,7 @@ import { hashPassword, randomToken, sha256Hex, verifyPassword } from '../src/lib
 import { attemptLogin, can, createSession, destroySession, ensureAdmin, getSession, isLocked, type Aksi } from '../src/lib/auth';
 import { makeUser, resetDb } from './helpers';
 
-const envWith = (pw?: string): Env => ({ DB: env.DB, UPLOADS: env.UPLOADS, ASSETS: env.ASSETS, ADMIN_PASSWORD: pw });
+const envWith = (pw?: string): Env => ({ DB: env.DB, ASSETS: env.ASSETS, ADMIN_PASSWORD: pw });
 const count = async (sql: string) => (await env.DB.prepare(sql).first<{ c: number }>())!.c;
 
 describe('crypto', () => {

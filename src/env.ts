@@ -1,6 +1,5 @@
 type Bindings = {
   DB: D1Database;
-  UPLOADS: R2Bucket;
   ASSETS: Fetcher;
   ADMIN_PASSWORD?: string;
 };

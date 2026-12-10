@@ -3,7 +3,7 @@ import { HttpError, type AppEnv } from '../env';
 import { can } from '../lib/auth';
 import { page, requireAksi, setFlash, str, type Ctx } from '../lib/http';
 import { perPageOf } from '../lib/paginate';
-import { isUploadKey } from '../lib/upload';
+import { getUpload, isUploadKey } from '../lib/upload';
 import { contentDisposition } from '../lib/validate';
 import { deleteDokumen, findDokumen, listDokumen, saveDokumen, type DokumenRow } from '../models/dokumen';
 import { suratOptions, type Opt } from '../models/surat';
@@ -155,12 +155,12 @@ dokumenRoutes.get('/dokumen/:id/unduh', async (c) => {
   requireAksi(c, 'lihat');
   const d = await findDokumen(c.env.DB, idOf(c));
   if (!d || !isUploadKey(d.file)) throw new HttpError(404, 'File tidak ditemukan.');
-  const obj = await c.env.UPLOADS.get(d.file);
+  const obj = await getUpload(c.env.DB, d.file);
   if (!obj) throw new HttpError(404, 'File tidak ditemukan.');
-  return new Response(obj.body, {
+  return new Response(obj.bytes, {
     headers: {
-      'content-type': obj.httpMetadata?.contentType ?? 'application/octet-stream',
-      'content-length': String(obj.size),
+      'content-type': obj.contentType,
+      'content-length': String(obj.bytes.length),
       'x-content-type-options': 'nosniff',
       'content-disposition': contentDisposition(d.nama_asli ?? 'dokumen'),
       'cache-control': 'private, no-store',

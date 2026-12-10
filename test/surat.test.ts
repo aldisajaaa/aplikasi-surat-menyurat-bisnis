@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { deleteSurat, findSurat, listSurat, saveSurat } from '../src/models/surat';
-import { call, cookiesFrom, fakeFile, loginAs, r2Keys, resetDb } from './helpers';
+import { call, cookiesFrom, fakeFile, loginAs, storedKeys, resetDb } from './helpers';
 
-const E = () => ({ DB: env.DB, UPLOADS: env.UPLOADS });
+const E = () => ({ DB: env.DB });
 const text = (r: Response) => r.text();
 const inp = (o: Record<string, string> = {}) => ({
   nomor: '001/BIS/I/2026', tanggal: '2026-01-15', pihak: 'PT Maju', perihal: 'Penawaran kerja sama',
@@ -21,7 +21,7 @@ describe('model surat', () => {
     const r = await lastRow();
     expect(r.arah).toBe('masuk');
     expect(r.nama_lampiran).toBe('a.pdf');
-    expect(await r2Keys()).toEqual([r.lampiran]);
+    expect(await storedKeys()).toEqual([r.lampiran]);
   });
   test('tanggal tak valid ditolak (5 bentuk) dan tak ada yang tersimpan', async () => {
     for (const t of ['2026-02-30', '15/01/2026', '', 'abc', '2026-13-01']) {
@@ -57,11 +57,11 @@ describe('model surat', () => {
     const e = await saveSurat(E(), 'masuk', null, inp(), 1, fakeFile('x.pdf', 'teks biasa'));
     expect(e.lampiran).toBeTruthy();
     expect(await total()).toBe(0);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('galat validasi lain tidak mengunggah file', async () => {
     await saveSurat(E(), 'masuk', null, inp({ nomor: '' }), 1, pdf());
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('ganti lampiran menghapus objek lama; hapus surat menghapus objek', async () => {
     const u = await loginAs('staf');
@@ -71,9 +71,9 @@ describe('model surat', () => {
     const n = await lastRow();
     expect(n.lampiran).not.toBe(r.lampiran);
     expect(n.nama_lampiran).toBe('b.pdf');
-    expect(await r2Keys()).toEqual([n.lampiran]);
+    expect(await storedKeys()).toEqual([n.lampiran]);
     expect(await deleteSurat(E(), 'masuk', r.id as number)).toBeNull();
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('edit tanpa file mempertahankan lampiran; hapus_lampiran=1 menghapus objek dan kolom', async () => {
     const u = await loginAs('staf');
@@ -85,7 +85,7 @@ describe('model surat', () => {
     const n = await lastRow();
     expect(n.lampiran).toBeNull();
     expect(n.nama_lampiran).toBeNull();
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('ubah surat yang tidak ada / arah salah → galat', async () => {
     const u = await loginAs('staf');
@@ -100,7 +100,7 @@ describe('model surat', () => {
     const id = (await lastRow()).id as number;
     expect(await deleteSurat(E(), 'keluar', id)).not.toBeNull();
     expect(await total()).toBe(1);
-    expect(await r2Keys()).toHaveLength(1);
+    expect(await storedKeys()).toHaveLength(1);
     expect(await deleteSurat(E(), 'masuk', id)).toBeNull();
   });
   test('LIKE: % dan _ literal', async () => {
@@ -131,7 +131,7 @@ describe('model surat', () => {
     await env.DB.prepare("CREATE TRIGGER tg BEFORE INSERT ON surat BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
     const e = await saveSurat(E(), 'masuk', null, inp(), 1, pdf());
     expect(e.nomor).toMatch(/Gagal menyimpan/);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
     await env.DB.prepare('DROP TRIGGER tg').run();
   });
   test('gagal UPDATE tidak menghapus lampiran lama dan tidak meninggalkan objek baru', async () => {
@@ -141,7 +141,7 @@ describe('model surat', () => {
     await env.DB.prepare("CREATE TRIGGER tu BEFORE UPDATE ON surat BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
     const e = await saveSurat(E(), 'masuk', r.id as number, inp(), u.userId, pdf('b.pdf'));
     expect(e.nomor).toMatch(/Gagal menyimpan/);
-    expect(await r2Keys()).toEqual([r.lampiran]);
+    expect(await storedKeys()).toEqual([r.lampiran]);
     await env.DB.prepare('DROP TRIGGER tu').run();
   });
 });
@@ -265,6 +265,6 @@ describe('rute surat', () => {
     expect(r.status).toBe(422);
     expect(await text(r)).toContain('maksimal 2 MB');
     expect(await total()).toBe(0);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
 });

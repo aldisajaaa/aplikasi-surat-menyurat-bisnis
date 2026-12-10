@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { deleteDokumen, findDokumen, listDokumen, saveDokumen } from '../src/models/dokumen';
-import { call, cookiesFrom, fakeFile, loginAs, r2Keys, resetDb } from './helpers';
+import { call, cookiesFrom, fakeFile, loginAs, storedKeys, resetDb } from './helpers';
 
-const E = () => ({ DB: env.DB, UPLOADS: env.UPLOADS });
+const E = () => ({ DB: env.DB });
 const text = (r: Response) => r.text();
 const inp = (o: Partial<{ judul: string; klasifikasi_id: string; keterangan: string }> = {}) => ({ judul: 'Kontrak A', klasifikasi_id: '2', keterangan: 'Catatan', ...o });
 const pdf = (n = 'a.pdf') => fakeFile(n);
@@ -18,7 +18,7 @@ describe('model dokumen', () => {
     const r = await last();
     expect(r.nama_asli).toBe('Kontrak.pdf');
     expect(r.klasifikasi_id).toBe(2);
-    expect(await r2Keys()).toEqual([r.file]);
+    expect(await storedKeys()).toEqual([r.file]);
   });
   test('tanpa file saat buat ditolak; opsional saat ubah', async () => {
     const u = await loginAs('staf');
@@ -39,13 +39,13 @@ describe('model dokumen', () => {
     expect((await saveDokumen(E(), null, inp({ keterangan: 'k'.repeat(1001) }), u.userId, pdf())).keterangan).toMatch(/1000/);
     for (const k of ['999', 'x', '']) expect((await saveDokumen(E(), null, inp({ klasifikasi_id: k }), u.userId, pdf())).klasifikasi_id).toBeTruthy();
     expect(await total()).toBe(0);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('file palsu ditolak dan tidak tersimpan', async () => {
     const u = await loginAs('staf');
     expect((await saveDokumen(E(), null, inp(), u.userId, fakeFile('x.pdf', 'teks'))).file).toBeTruthy();
     expect(await total()).toBe(0);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('ganti file menghapus objek lama; hapus dokumen menghapus objek', async () => {
     const u = await loginAs('staf');
@@ -55,9 +55,9 @@ describe('model dokumen', () => {
     const n = await last();
     expect(n.file).not.toBe(r.file);
     expect(n.nama_asli).toBe('b.pdf');
-    expect(await r2Keys()).toEqual([n.file]);
+    expect(await storedKeys()).toEqual([n.file]);
     expect(await deleteDokumen(E(), n.id as number)).toBeNull();
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
     expect(await deleteDokumen(E(), 9999)).toMatch(/tidak ditemukan/);
   });
   test('ubah dokumen yang tidak ada → galat', async () => {
@@ -78,13 +78,13 @@ describe('model dokumen', () => {
     const u = await loginAs('staf');
     await env.DB.prepare("CREATE TRIGGER td BEFORE INSERT ON dokumen BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
     expect((await saveDokumen(E(), null, inp(), u.userId, pdf())).judul).toMatch(/Gagal/);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
     await env.DB.prepare('DROP TRIGGER td').run();
     await saveDokumen(E(), null, inp(), u.userId, pdf());
     const r = await last();
     await env.DB.prepare("CREATE TRIGGER tu BEFORE UPDATE ON dokumen BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
     expect((await saveDokumen(E(), r.id as number, inp(), u.userId, pdf('b.pdf'))).judul).toMatch(/Gagal/);
-    expect(await r2Keys()).toEqual([r.file]);
+    expect(await storedKeys()).toEqual([r.file]);
     await env.DB.prepare('DROP TRIGGER tu').run();
   });
 });
@@ -104,7 +104,7 @@ describe('rute /dokumen', () => {
     const sa = await loginAs('super_admin');
     expect((await call(`/dokumen/${id}/delete`, { cookie: sa.cookie, csrf: sa.csrf, form: {} })).status).toBe(302);
     expect(await total()).toBe(0);
-    expect(await r2Keys()).toEqual([]);
+    expect(await storedKeys()).toEqual([]);
   });
   test('tambah, daftar (judul HTML ter-escape), unduh dengan header aman', async () => {
     const st = await loginAs('staf');

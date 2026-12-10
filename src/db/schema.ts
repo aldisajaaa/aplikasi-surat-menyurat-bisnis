@@ -24,6 +24,7 @@ export const SCHEMA: string[] = [
     file TEXT NOT NULL, nama_asli TEXT, keterangan TEXT,
     diunggah_oleh INTEGER NOT NULL REFERENCES users(id),
     created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS berkas_chunk(key TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(key, idx))`,
   `CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(username, at)`,
   `CREATE TABLE IF NOT EXISTS sessions(
