@@ -26,7 +26,7 @@ export const Layout: FC<PropsWithChildren<LayoutProps>> = (p) => (
     </head>
     <body>
       <header class="topbar">
-        <div class="brand"><span class="logo">SM</span></div>
+        <div class="brand"><a class="brand-logo" href="/" title="Dashboard"><img src="/assets/logo.png" alt="KTMBS" /></a><span class="brand-name">Surat Menyurat</span></div>
         <div class="topbar-user">
           <span class="avatar">{(p.user.nama[0] ?? '?').toUpperCase()}</span>
           <span>
