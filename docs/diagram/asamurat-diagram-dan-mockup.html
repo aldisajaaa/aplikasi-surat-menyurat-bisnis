@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASAMURAT – Diagram Alur dan Mockup Beranotasi</title>
+<meta name="claude:search" content="Dokumen visual tentang ASAMURAT (Aplikasi Sederhana Manajemen Surat): diagram arsitektur, diagram alur penggunaan, dan mockup layar beranotasi (login, dashboard, form surat, buku agenda) serta tabel peran pengguna. Bergaya dokumen panduan dengan tema hijau dan sidebar gelap.">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--fg:#1d2733;--mut:#5d6b7a;--line:#d8dee5;--g:#028045;--r:#e92127;--side:#222b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b222b;--fg:#e6ebf0;--mut:#9aa7b4;--line:#2f3a46}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#025f35,#028045);color:#fff;padding:32px 20px}
+header .in,main{max-width:1040px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:28px;letter-spacing:.5px}
+header p{margin:0;opacity:.92}
+main{padding:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
+h2{margin:0 0 4px;font-size:20px}
+h2 span{color:var(--g)}
+.sub{color:var(--mut);margin:0 0 14px}
+figure{margin:0}
+figcaption{color:var(--mut);font-size:13.5px;margin-top:8px}
+svg{max-width:100%;height:auto;display:block;color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.shot{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.shot h3{margin:0 0 8px;font-size:15px}
+/* mockup */
+.mock{position:relative;border:1px solid #c5ccd4;border-radius:8px;overflow:hidden;background:#f1f3f6;color:#1d2733;font-size:11px;height:300px}
+.top{height:26px;background:#222b3a;color:#fff;display:flex;align-items:center;padding:0 8px;gap:6px;font-size:11px}
+.chip{background:#fff;border-radius:4px;color:var(--g);font-weight:700;font-size:9px;padding:1px 4px}
+.sp{flex:1}
+.side{position:absolute;left:0;top:26px;bottom:0;width:92px;background:#222b3a;color:#c9d1db;padding:6px 0;font-size:10px}
+.side div{padding:4px 8px}.side .h{color:#7e8a99;font-size:8px;letter-spacing:.5px;margin-top:4px}.side .on{background:#2e384a;color:#fff}
+.body{position:absolute;left:92px;right:0;top:26px;bottom:0;padding:8px;overflow:hidden}
+.full .body{left:0}
+.cardm{background:#fff;border:1px solid #e1e5ea;border-radius:5px;padding:6px 8px}
+.row{display:flex;gap:6px}.row>*{flex:1}
+.stat b{display:block;font-size:15px;color:var(--g)}
+.btn{display:inline-block;background:var(--g);color:#fff;border-radius:3px;padding:2px 7px;font-size:10px}
+.btn.o{background:#fff;color:var(--g);border:1px solid var(--g)}
+.inp{height:15px;border:1px solid #ccd3da;border-radius:3px;background:#fff;margin:2px 0 5px}
+.lbl{font-size:9px;color:#5d6b7a}
+table.m{width:100%;border-collapse:collapse;font-size:9px;background:#fff}
+table.m th,table.m td{border-bottom:1px solid #e5e9ee;padding:3px 4px;text-align:left}
+table.m th{background:#f6f8fa}
+.n{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--r);color:#fff;font-weight:700;font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;z-index:3}
+ol.k{margin:10px 0 0;padding:0;list-style:none;font-size:13.5px}
+ol.k li{display:flex;gap:8px;margin:0 0 5px}
+ol.k b{flex:none;width:18px;height:18px;border-radius:50%;background:var(--r);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.login-bg{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#cfe9da,transparent 55%),radial-gradient(circle at 85% 80%,#f9d3d4,transparent 50%),#eef2f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.glass{width:150px;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:8px;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.paper{background:#fff;border:1px solid #cfd5db;box-shadow:0 2px 8px rgba(0,0,0,.15);margin:0 auto;width:78%;padding:8px;height:200px}
+table.t{width:100%;border-collapse:collapse;font-size:11.5px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{background:var(--bg)}
+.ok{color:var(--g);font-weight:700}.no{color:#a7b0ba}
+ul.pt{margin:0;padding-left:20px}ul.pt li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;color:var(--mut)}
+footer{max-width:1040px;margin:0 auto;padding:0 20px 28px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>ASAMURAT</h1>
+<p>Aplikasi Sederhana Manajemen Surat · diagram alur dan mockup beranotasi untuk tim Divisi Bisnis</p>
+</div></header>
+<main>
+
+<section>
+<h2><span>1.</span> Gambaran singkat</h2>
+<p class="sub">Aplikasi web untuk mencatat surat masuk dan surat keluar, menyimpan dokumen, dan mencetak rekap Buku Agenda per periode.</p>
+<ul class="pt">
+<li><b>Surat Masuk / Surat Keluar</b>: nomor, tanggal, pengirim atau tujuan, perihal, jenis, klasifikasi, divisi, dan lampiran.</li>
+<li><b>Buku Agenda</b>: rekap surat per periode, dengan pratinjau cetak sebelum dicetak.</li>
+<li><b>Dokumen</b>: unggah berkas dengan klasifikasi, lalu lihat pratinjaunya.</li>
+<li><b>Referensi</b>: Divisi, Jenis Surat, Klasifikasi Surat. <b>Pengguna</b>: akun dan peran.</li>
+</ul>
+<p style="margin:10px 0 0">
+<span class="tag">Cloudflare Workers</span><span class="tag">Hono (JSX di server)</span><span class="tag">D1 (SQLite)</span><span class="tag">Lampiran maks. 2 MB</span><span class="tag">Pratinjau PDF/JPG/PNG</span>
+</p>
+</section>
+
+<section>
+<h2><span>2.</span> Diagram arsitektur</h2>
+<p class="sub">Siapa berbicara dengan siapa saat Anda memakai aplikasi.</p>
+<figure>
+<svg viewBox="0 0 940 250" role="img" aria-label="Browser mengirim permintaan ke Cloudflare Worker, yang membaca dan menulis ke database D1 dan menyajikan berkas statis dari folder public.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="80" width="170" height="90" rx="10" fill="none"/>
+<text x="95" y="112" text-anchor="middle" stroke="none" font-weight="700">Browser</text>
+<text x="95" y="132" text-anchor="middle" stroke="none">Chrome / HP / laptop</text>
+<text x="95" y="150" text-anchor="middle" stroke="none" font-size="12">halaman HTML + form</text>
+
+<rect x="300" y="50" width="250" height="150" rx="10" fill="none" stroke="#028045" stroke-width="2.5"/>
+<text x="425" y="78" text-anchor="middle" stroke="none" font-weight="700" fill="#028045">Cloudflare Worker (ASAMURAT)</text>
+<g stroke="none" font-size="12">
+<text x="425" y="102" text-anchor="middle">1. cek skema database</text>
+<text x="425" y="120" text-anchor="middle">2. baca sesi dan peran dari cookie</text>
+<text x="425" y="138" text-anchor="middle">3. periksa CSRF dan hak akses</text>
+<text x="425" y="156" text-anchor="middle">4. jalankan rute lalu render HTML</text>
+<text x="425" y="182" text-anchor="middle" font-size="11" opacity=".75">src/index.ts + src/routes/*</text></g>
+
+<g><rect x="690" y="30" width="240" height="100" rx="10" fill="none"/>
+<text x="810" y="58" text-anchor="middle" stroke="none" font-weight="700">Database D1</text>
+<g stroke="none" font-size="11.5"><text x="810" y="80" text-anchor="middle">users · sessions · login_attempts</text>
+<text x="810" y="97" text-anchor="middle">surat · dokumen · referensi</text>
+<text x="810" y="114" text-anchor="middle">berkas_chunk (isi lampiran)</text></g></g>
+
+<rect x="690" y="160" width="240" height="70" rx="10" fill="none" stroke-dasharray="6 4"/>
+<text x="810" y="188" text-anchor="middle" stroke="none" font-weight="700">Aset statis (public/)</text>
+<text x="810" y="208" text-anchor="middle" stroke="none" font-size="11.5">app.css · logo · ikon</text>
+
+<line x1="180" y1="115" x2="298" y2="115" marker-end="url(#ar)"/>
+<text x="239" y="105" text-anchor="middle" stroke="none" font-size="11">HTTPS</text>
+<line x1="298" y1="148" x2="182" y2="148" marker-end="url(#ar)"/>
+<text x="239" y="164" text-anchor="middle" stroke="none" font-size="11">HTML</text>
+<line x1="550" y1="95" x2="688" y2="80" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="620" y="74" text-anchor="middle" stroke="none" font-size="11">SQL</text>
+<line x1="550" y1="165" x2="688" y2="190" marker-end="url(#ar)"/>
+<text x="618" y="192" text-anchor="middle" stroke="none" font-size="11">/assets/*</text>
+</g></svg>
+<figcaption>Semua halaman dibuat di server (Worker) lalu dikirim sebagai HTML. Data dan isi lampiran disimpan di D1. Tidak ada R2 yang dipakai.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2><span>3.</span> Diagram alur penggunaan</h2>
+<p class="sub">Dari masuk ke aplikasi sampai hasil akhir tiap menu.</p>
+<figure>
+<svg viewBox="0 0 980 400" role="img" aria-label="Pengguna login, masuk ke dashboard, lalu memilih satu dari lima menu: Surat Masuk, Surat Keluar, Dokumen, Buku Agenda, atau Pengaturan, dengan hasil akhir masing-masing.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="165" width="120" height="60" rx="10" fill="#028045" stroke="none"/>
+<text x="70" y="192" text-anchor="middle" stroke="none" fill="#fff" font-weight="700">Login</text>
+<text x="70" y="209" text-anchor="middle" stroke="none" fill="#fff" font-size="11">username + sandi</text>
+<rect x="190" y="165" width="120" height="60" rx="10" fill="none"/>
+<text x="250" y="192" text-anchor="middle" stroke="none" font-weight="700">Dashboard</text>
+<text x="250" y="209" text-anchor="middle" stroke="none" font-size="11">ringkasan + terbaru</text>
+<line x1="130" y1="195" x2="188" y2="195" marker-end="url(#a2)"/>
+
+<g id="menus">
+<rect x="380" y="20" width="130" height="46" rx="8" fill="none"/><text x="445" y="48" text-anchor="middle" stroke="none">Surat Masuk</text>
+<rect x="380" y="95" width="130" height="46" rx="8" fill="none"/><text x="445" y="123" text-anchor="middle" stroke="none">Surat Keluar</text>
+<rect x="380" y="170" width="130" height="46" rx="8" fill="none"/><text x="445" y="198" text-anchor="middle" stroke="none">Dokumen</text>
+<rect x="380" y="245" width="130" height="46" rx="8" fill="none"/><text x="445" y="273" text-anchor="middle" stroke="none">Buku Agenda</text>
+<rect x="380" y="320" width="130" height="46" rx="8" fill="none" stroke-dasharray="6 4"/><text x="445" y="348" text-anchor="middle" stroke="none">Pengaturan</text>
+</g>
+<path d="M310 195 H345 M345 43 V343 M345 43 H378 M345 118 H378 M345 193 H378 M345 268 H378 M345 343 H378" fill="none" marker-end="url(#a2)"/>
+<line x1="345" y1="193" x2="378" y2="193" marker-end="url(#a2)"/>
+
+<g stroke="none" font-size="12">
+<rect x="570" y="14" width="400" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="582" y="36">Daftar + filter &#8594; Tambah / Ubah (isi form,</text><text x="582" y="55">lampiran opsional) &#8594; Detail + pratinjau berkas</text>
+<rect x="570" y="89" width="400" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="582" y="111">Sama seperti Surat Masuk, tetapi memakai kolom</text><text x="582" y="130">Tujuan (bukan Pengirim)</text>
+<rect x="570" y="164" width="400" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="582" y="186">Unggah berkas + klasifikasi &#8594; Detail + pratinjau</text><text x="582" y="205">&#8594; Unduh</text>
+<rect x="570" y="239" width="400" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="582" y="261">Pilih periode (dari / sampai) &#8594; Pratinjau Cetak</text><text x="582" y="280">&#8594; Cetak</text>
+<rect x="570" y="314" width="400" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="582" y="336">Pengguna + Referensi (Divisi, Jenis, Klasifikasi)</text><text x="582" y="355">Hanya Super Admin</text>
+</g>
+<g><line x1="510" y1="43" x2="568" y2="43" marker-end="url(#a2)"/><line x1="510" y1="118" x2="568" y2="118" marker-end="url(#a2)"/><line x1="510" y1="193" x2="568" y2="193" marker-end="url(#a2)"/><line x1="510" y1="268" x2="568" y2="268" marker-end="url(#a2)"/><line x1="510" y1="343" x2="568" y2="343" marker-end="url(#a2)"/></g>
+</g></svg>
+<figcaption>Referensi (Divisi, Jenis, Klasifikasi) harus terisi lebih dulu karena dipilih saat membuat surat atau dokumen. Data awal disediakan saat pertama kali dijalankan.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2><span>4.</span> Mockup layar beranotasi</h2>
+<p class="sub">Sketsa tampilan utama. Angka merah merujuk ke keterangan di bawah tiap layar. Ini gambaran bentuk, bukan tangkapan layar asli.</p>
+<div class="grid">
+
+<div class="shot">
+<h3>A. Halaman login</h3>
+<div class="mock full">
+<div class="login-bg">
+<div style="width:46px;height:30px;background:#fff;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--g);font-weight:800;font-size:9px;position:relative">KTMBS<span class="n" style="left:-22px;top:6px">1</span></div>
+<div class="glass" style="position:relative"><span class="n" style="right:-8px;top:-8px">2</span>
+<div style="text-align:center;font-weight:800;font-size:13px;letter-spacing:1px">ASAMURAT</div>
+<div style="text-align:center;font-size:8px;color:#5d6b7a;margin-bottom:5px">Aplikasi Sederhana Manajemen Surat</div>
+<div class="lbl">Username</div><div class="inp"></div><div class="lbl">Kata sandi</div><div class="inp"></div>
+<div class="btn" style="display:block;text-align:center;position:relative">Masuk<span class="n" style="right:-14px;top:-2px">3</span></div></div>
+</div></div>
+<ol class="k"><li><b>1</b>Logo KTMBS di atas kartu login.</li><li><b>2</b>Kartu kaca di atas latar bernuansa hijau dan merah logo.</li><li><b>3</b>Masuk. Salah sandi 5 kali dikunci 15 menit per username; sesi berlaku 8 jam.</li></ol>
+</div>
+
+<div class="shot">
+<h3>B. Dashboard dan menu samping</h3>
+<div class="mock">
+<div class="top"><span class="chip">KTMBS</span>ASAMURAT<span class="sp"></span>Super Admin · Keluar</div>
+<div class="side"><div class="on">Dashboard</div><div class="h">PENGATURAN</div><div>Pengguna</div><div>Referensi</div><div class="h">MENU UTAMA</div><div>Surat Masuk</div><div>Surat Keluar</div><div>Buku Agenda</div><div>Dokumen</div></div>
+<div class="body">
+<div class="row stat" style="margin-bottom:6px"><div class="cardm">Masuk bulan ini<b>12</b></div><div class="cardm">Keluar bulan ini<b>7</b></div></div>
+<div class="row stat" style="margin-bottom:6px"><div class="cardm">Total masuk<b>148</b></div><div class="cardm">Total keluar<b>96</b></div><div class="cardm">Dokumen<b>31</b></div></div>
+<div class="cardm" style="font-weight:700;margin-bottom:3px">5 surat terbaru</div>
+<table class="m"><tr><th>Nomor</th><th>Perihal</th></tr><tr><td>012/SM/2026</td><td>Undangan rapat</td></tr><tr><td>011/SK/2026</td><td>Penawaran kerja sama</td></tr></table>
+</div>
+<span class="n" style="left:76px;top:62px">1</span><span class="n" style="left:84px;top:36px">2</span><span class="n" style="right:122px;top:4px">3</span><span class="n" style="left:84px;top:150px">4</span>
+</div>
+<ol class="k"><li><b>1</b>Menu Pengaturan hanya tampil untuk peran yang berhak.</li><li><b>2</b>Kartu angka: surat masuk dan keluar bulan ini, total, dan jumlah dokumen. "Bulan ini" memakai waktu WIB.</li><li><b>3</b>Nama dan peran pengguna, tombol Keluar.</li><li><b>4</b>Lima surat terbaru untuk akses cepat.</li></ol>
+<p class="sub" style="margin:6px 0 0;font-size:12.5px">Angka di mockup hanya contoh, bukan data nyata.</p>
+</div>
+
+<div class="shot">
+<h3>C. Form Surat Masuk / Keluar</h3>
+<div class="mock">
+<div class="top"><span class="chip">KTMBS</span>ASAMURAT</div>
+<div class="side"><div>Dashboard</div><div class="on">Surat Masuk</div><div>Surat Keluar</div><div>Buku Agenda</div><div>Dokumen</div></div>
+<div class="body"><div class="cardm" style="height:100%">
+<b>Surat Masuk · Tambah</b>
+<div class="row" style="margin-top:4px"><div><div class="lbl">Nomor surat</div><div class="inp"></div></div><div><div class="lbl">Tanggal</div><div class="inp"></div></div></div>
+<div class="lbl">Pengirim (Tujuan untuk Surat Keluar)</div><div class="inp"></div>
+<div class="lbl">Perihal</div><div class="inp"></div>
+<div class="row"><div><div class="lbl">Jenis</div><div class="inp"></div></div><div><div class="lbl">Klasifikasi</div><div class="inp"></div></div><div><div class="lbl">Divisi</div><div class="inp"></div></div></div>
+<div class="lbl">Lampiran (maks. 2 MB)</div><div class="inp"></div>
+<span class="btn">Simpan</span> <span class="btn o">Batal</span>
+</div></div>
+<span class="n" style="left:84px;top:70px">1</span><span class="n" style="left:84px;top:104px">2</span><span class="n" style="left:84px;top:162px">3</span><span class="n" style="left:84px;top:226px">4</span><span class="n" style="left:84px;top:266px">5</span>
+</div>
+<ol class="k"><li><b>1</b>Nomor dan tanggal surat.</li><li><b>2</b>Pengirim (masuk) atau Tujuan (keluar).</li><li><b>3</b>Jenis, klasifikasi, divisi dipilih dari menu Referensi.</li><li><b>4</b>Lampiran opsional: PDF, JPG, PNG, DOC, DOCX, XLS, XLSX. Jenis berkas diperiksa dari isinya, bukan hanya nama.</li><li><b>5</b>Simpan. Setelah tersimpan, halaman detail menampilkan pratinjau (PDF/JPG/PNG).</li></ol>
+</div>
+
+<div class="shot">
+<h3>D. Buku Agenda: pratinjau cetak</h3>
+<div class="mock">
+<div class="top"><span class="chip">KTMBS</span>ASAMURAT</div>
+<div class="side"><div>Dashboard</div><div>Surat Masuk</div><div>Surat Keluar</div><div class="on">Buku Agenda</div><div>Dokumen</div></div>
+<div class="body">
+<div class="row" style="margin-bottom:6px;align-items:center"><div class="cardm" style="flex:3">Dari <b>01-12-2026</b> sampai <b>31-12-2026</b></div><div style="flex:2"><span class="btn">Pratinjau Cetak</span></div></div>
+<div class="paper"><div style="text-align:center;font-weight:700;font-size:9px">BUKU AGENDA</div><div style="text-align:center;font-size:7px;margin-bottom:4px">Periode 01-12-2026 s/d 31-12-2026</div>
+<table class="m"><tr><th>No.</th><th>Nomor</th><th>Tanggal</th><th>Perihal</th></tr><tr><td>1</td><td>…</td><td>…</td><td>…</td></tr><tr><td>2</td><td>…</td><td>…</td><td>…</td></tr></table>
+<div style="margin-top:6px"><span class="btn">Cetak</span></div></div>
+</div>
+<span class="n" style="left:84px;top:40px">1</span><span class="n" style="right:4px;top:36px">2</span><span class="n" style="left:84px;top:100px">3</span><span class="n" style="left:84px;top:224px">4</span>
+</div>
+<ol class="k"><li><b>1</b>Pilih rentang tanggal rekap.</li><li><b>2</b>Pratinjau Cetak menampilkan halaman seperti kertas sebelum dicetak.</li><li><b>3</b>Lembar rekap: surat dalam periode tersebut.</li><li><b>4</b>Tombol Cetak. Menu dan tombol lain disembunyikan saat dicetak.</li></ol>
+<p class="sub" style="margin:6px 0 0;font-size:12.5px">Kolom tabel di mockup disingkat; urutan kolom aslinya bisa berbeda.</p>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2><span>5.</span> Peran dan hak akses</h2>
+<p class="sub">Peran dibaca ulang dari database di setiap permintaan, jadi perubahan peran langsung berlaku.</p>
+<table class="t">
+<tr><th>Peran</th><th>Lihat</th><th>Tambah / ubah</th><th>Hapus</th><th>Pengaturan (Pengguna, Referensi)</th></tr>
+<tr><td>Super Admin</td><td class="ok">Ya</td><td class="ok">Ya</td><td class="ok">Ya</td><td class="ok">Ya</td></tr>
+<tr><td>Staf</td><td class="ok">Ya</td><td class="ok">Ya</td><td class="no">Tidak</td><td class="no">Tidak</td></tr>
+<tr><td>Pembaca</td><td class="ok">Ya</td><td class="no">Tidak</td><td class="no">Tidak</td><td class="no">Tidak</td></tr>
+</table>
+<p class="sub" style="margin:10px 0 0;font-size:13px">Sumber: matriks hak di kode (<code>src/lib/auth.ts</code>): super_admin = lihat/tulis/hapus/pengaturan, staf = lihat/tulis, pembaca = lihat. Pemetaan "Pengaturan" ke menu Pengguna dan Referensi adalah penjelasan saya dari struktur menu; verifikasi di aplikasi bila perlu.</p>
+</section>
+
+<section>
+<h2><span>6.</span> Aturan penting</h2>
+<ul class="pt">
+<li><b>Lampiran</b>: maksimal 2 MB; tipe berkas diperiksa dari isi file. Pratinjau di dalam halaman hanya untuk PDF, JPG, JPEG, PNG; tipe lain diunduh.</li>
+<li><b>Keamanan login</b>: sandi disimpan sebagai hash PBKDF2; akun terkunci 15 menit setelah 5 kali gagal; sesi 8 jam; semua form dilindungi token CSRF.</li>
+<li><b>Akun pertama</b>: admin dibuat dari secret <code>ADMIN_PASSWORD</code> (minimal 8 karakter) hanya saat tabel pengguna masih kosong. Mengganti secret tidak mengubah sandi admin yang sudah ada; ganti lewat Pengaturan, Pengguna.</li>
+<li><b>Belum diuji</b>: lampiran mendekati 2 MB di D1 sungguhan, serta JPG/PNG/DOCX/XLSX di produksi (baru PDF yang terkonfirmasi).</li>
+</ul>
+</section>
+</main>
+<footer>ASAMURAT · dokumen penjelasan, dibuat dari struktur kode dan tampilan aplikasi saat ini.</footer>
+</body>
+</html>
